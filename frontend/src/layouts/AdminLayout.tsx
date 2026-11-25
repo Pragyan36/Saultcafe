@@ -1,4 +1,5 @@
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { NotificationsBell } from '../components/admin/NotificationsBell';
 import { useAuth } from '../hooks/useAuth';
 import '../styles/admin.css';
 
@@ -10,6 +11,9 @@ export const ADMIN_NAV: { to: string; label: string; perm: string; end?: boolean
   { to: '/admin/menu', label: 'Menu items', perm: 'menu.read' },
   { to: '/admin/categories', label: 'Categories', perm: 'menu.read' },
   { to: '/admin/options', label: 'Options', perm: 'menu.read' },
+  { to: '/admin/customers', label: 'Customers', perm: 'customers.read' },
+  { to: '/admin/offers', label: 'Offers & coupons', perm: 'offers.read' },
+  { to: '/admin/reviews', label: 'Reviews', perm: 'reviews.read' },
   { to: '/admin/messages', label: 'Messages', perm: 'customers.read' },
   { to: '/admin/homepage', label: 'Homepage', perm: 'content.read' },
   { to: '/admin/hero', label: 'Hero video', perm: 'content.read' },
@@ -40,6 +44,7 @@ export function AdminLayout() {
             <small>Moonah</small>
           </span>
         </div>
+        {can('notifications.read') && <NotificationsBell />}
         <nav aria-label="Admin">
           {ADMIN_NAV.filter((n) => can(n.perm)).map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end}>

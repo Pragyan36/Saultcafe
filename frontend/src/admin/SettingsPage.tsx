@@ -160,6 +160,22 @@ function SettingsInner() {
           </div>
           <p className="muted">Card payments switch on automatically once Stripe keys are added to the server.</p>
         </Card>
+        <Card title="Notifications">
+          <p className="muted" style={{ marginBottom: 10 }}>
+            Staff always see new orders, bookings, reviews and messages in the admin bell. Choose which ones are also emailed to the business email above.
+          </p>
+          {([
+            ['emailStaffOnOrder', 'Email the business about new orders'],
+            ['emailStaffOnReservation', 'Email the business about new booking requests'],
+            ['emailStaffOnContact', 'Email the business about contact-form messages'],
+            ['emailCustomers', 'Email customers their order and booking confirmations'],
+          ] as const).map(([k, label]) => (
+            <label key={k} className="check" style={{ marginBottom: 8 }}>
+              <input type="checkbox" checked={s.notifications?.[k] !== false} onChange={(e) => set(`notifications.${k}`, e.target.checked)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </Card>
         <Card title="Reservations">
           <label className="check" style={{ marginBottom: 12 }}>
             <input type="checkbox" checked={!!s.reservations.enabled} onChange={(e) => set('reservations.enabled', e.target.checked)} />

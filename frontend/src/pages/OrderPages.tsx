@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Icon } from '../components/site/Sprite';
 import { telHref } from '../layouts/SiteLayout';
+import { useOrderLive } from '../hooks/useRealtime';
 import { api } from '../services/api';
 import { cart } from '../stores/cart';
 import { forgetOrders, savedOrders } from '../stores/orders';
@@ -62,6 +63,7 @@ export function OrderStatusPage() {
     retry: false,
     refetchInterval: (query) => (['COMPLETED', 'CANCELLED', 'REFUNDED'].includes(query.state.data?.status ?? '') ? false : 15_000),
   });
+  useOrderLive(publicId, t, () => void q.refetch());
   const o = q.data;
   // Returning from Stripe with a successful payment: the cart can be emptied.
   if (params.get('redirect_status') === 'succeeded' && cart.get().length) cart.clear();
@@ -94,6 +96,13 @@ export function OrderStatusPage() {
                   </p>
                   <p>{PAY[o.paymentStatus] ?? o.paymentStatus}.</p>
                   <p style={{ fontSize: '.9rem' }}>This page updates by itself.</p>
+                  {o.status === 'COMPLETED' && (
+                    <p>
+                      <Link className="btn btn-red" to={`/reviews?order=${publicId}&t=${encodeURIComponent(t)}`}>
+                        Leave a review
+                      </Link>
+                    </p>
+                  )}
                 </div>
               </>
             )}

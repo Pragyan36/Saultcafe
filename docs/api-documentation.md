@@ -32,8 +32,8 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | GET | `/menu` (active categories, items incl. sold-out flag, option groups) | ✅ P4 |
 | GET | `/menu/items/:slug` | ✅ P4 |
 | GET | `/content/:key` (home, about, contact, privacy, terms), `/hero`, `/gallery` | ✅ P5 |
-| GET | `/promotions` | P8 |
-| GET | `/reviews` (approved) · POST `/reviews` | P8 |
+| GET | `/promotions` (published, inside date window) | ✅ P8 |
+| GET | `/reviews` (approved + average) · POST `/reviews` (pending until approved; optional `order{publicId,token}` marks verified) | ✅ P8 |
 | POST | `/contact` (honeypot field `website`, rate limited) | ✅ P5 |
 
 ## Orders
@@ -70,10 +70,10 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | hours | GET `/hours`, PUT `/hours/weekly` (7 days), POST/PATCH/DELETE `/hours/special` | `settings.*` | ✅ P6 |
 | reservations | GET `/reservations?date|from&status&q`, GET `/reservations/availability`, POST (phone booking), PATCH `/:id/status`, PATCH `/:id` | `reservations.*` | ✅ P6 |
 | orders | GET `/orders?active|status|date|q`, GET `/:id`, PATCH `/:id/status`, POST `/:id/mark-paid`, POST `/:id/refund` (`orders.refund`) | `orders.*` | ✅ P7 |
-| customers | list, GET, PATCH | `customers.*` | P8 |
-| coupons, promotions | CRUD | `offers.*` | P8 |
-| reviews | list, PATCH moderate/reply | `reviews.*` | P8 |
-| notifications | list, mark read | any staff | P8 |
+| customers | GET `/customers?q&sort`, GET `/:id` (orders + bookings), PATCH notes/tags/opt-in | `customers.*` | ✅ P8 |
+| coupons, promotions | `/offers/coupons` and `/offers/promotions` CRUD (used codes can't be deleted) | `offers.*` | ✅ P8 |
+| reviews | GET `/reviews?status`, PATCH status/reply, DELETE | `reviews.*` | ✅ P8 |
+| notifications | GET `/notifications` (by your permissions, unread count), POST `/:id/read`, POST `/read-all` | signed-in staff | ✅ P8 |
 | analytics | GET `/analytics/sales?from&to&group` | `analytics.read` | P9 |
 | settings | GET/PUT `/settings` (whole document, strict) | `settings.*` | ✅ P4 (UI in P5) |
 
@@ -106,3 +106,9 @@ hero, content or gallery cannot be deleted; protected originals (hero video, pos
 - Card: Stripe PaymentIntent for the server total; order hidden from the kitchen until a verified `payment_intent.succeeded` with matching amount/currency. Without Stripe keys only pay-at-pickup is offered (delivery then unavailable).
 - Status flow: PENDING → ACCEPTED → PREPARING → READY → COMPLETED (pickup) or → OUT_FOR_DELIVERY → COMPLETED; PENDING/ACCEPTED/PREPARING → CANCELLED; paid COMPLETED/CANCELLED → REFUNDED.
 - Customers track orders by an unguessable link; "Your orders" lists orders placed from that browser.
+
+## Real-time (Phase 8)
+Socket.IO on the API server (`/socket.io`). Staff sockets are authenticated from the HttpOnly access cookie and
+join `perm:<permission>` rooms. Events: `notification` (new order, booking request, review, message),
+`order:update`, `reservation:update`. Customers emit `track {publicId, token}` to receive `order:status`
+for their own order only.

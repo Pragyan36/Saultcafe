@@ -17,6 +17,8 @@ import { MenuPage } from './pages/MenuPage';
 import { ReservationPage, ReservePage } from './pages/ReservePages';
 import { HoursPage, ReservationsPage } from './admin/HoursReservationsPages';
 import { OrdersPage } from './admin/OrdersPage';
+import { CustomersPage, OffersPage as OffersAdminPage, ReviewsAdminPage } from './admin/Phase8Pages';
+import { OffersPage, ReviewsPage } from './pages/OffersReviewsPages';
 import { MyOrdersPage, OrderStatusPage } from './pages/OrderPages';
 import { ProductPage } from './pages/ProductPage';
 
@@ -29,6 +31,8 @@ export function App() {
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/order/:publicId" element={<OrderStatusPage />} />
       <Route path="/orders" element={<MyOrdersPage />} />
+      <Route path="/offers" element={<OffersPage />} />
+      <Route path="/reviews" element={<ReviewsPage />} />
       <Route path="/reserve" element={<ReservePage />} />
       <Route path="/reservation/:code" element={<ReservationPage />} />
       <Route path="/privacy" element={<LegalPage kind="privacy" />} />
@@ -57,6 +61,9 @@ export function App() {
         <Route path="hours" element={<HoursPage />} />
         <Route path="reservations" element={<ReservationsPage />} />
         <Route path="orders" element={<OrdersPage />} />
+        <Route path="customers" element={<CustomersPage />} />
+        <Route path="offers" element={<OffersAdminPage />} />
+        <Route path="reviews" element={<ReviewsAdminPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>

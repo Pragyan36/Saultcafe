@@ -10,6 +10,7 @@ interface Dashboard {
   widgets: {
     staff?: { active: number };
     orders?: { enabled: boolean; active: number; today: number; salesTodayCents: number; newPending: number };
+    reviews?: { pending: number };
     menu?: { items: number; soldOut: { id: string; name: string }[] };
     reservations?: { enabled: boolean; today: number; covers: number; pending: number; next: { code: string; name: string; time: string; partySize: number; status: string }[] };
     recentActivity?: AuditEntry[];
@@ -48,6 +49,12 @@ export function DashboardPage() {
           <Link to="/admin/reservations" className="card stat" style={{ textDecoration: 'none' }}>
             <b>{w.reservations.pending}</b>
             <span>Bookings waiting for approval</span>
+          </Link>
+        )}
+        {w?.reviews && w.reviews.pending > 0 && (
+          <Link to="/admin/reviews" className="card stat" style={{ textDecoration: 'none' }}>
+            <b>{w.reviews.pending}</b>
+            <span>Reviews waiting to be checked</span>
           </Link>
         )}
         {w?.menu && (
