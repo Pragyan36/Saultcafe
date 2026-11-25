@@ -15,6 +15,11 @@ import { adminRouter } from './modules/admin.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { menuPublicRouter } from './modules/menu/menu.public.routes.js';
 import { settingsPublicRouter } from './modules/settings/settings.js';
+import { contactPublicRouter } from './modules/content/contact.js';
+import { contentPublicRouter } from './modules/content/content.js';
+import { galleryPublicRouter } from './modules/gallery/gallery.js';
+import { heroPublicRouter } from './modules/hero/hero.js';
+import { UPLOAD_DIR } from './modules/uploads/storage.js';
 
 export const WEBHOOK_PATHS = ['/api/payments/stripe/webhook'];
 
@@ -82,6 +87,23 @@ export function createApp() {
   app.use('/api/admin', adminRouter);
   app.use('/api/public/menu', menuPublicRouter);
   app.use('/api/public/settings', settingsPublicRouter);
+  app.use('/api/public/content', contentPublicRouter);
+  app.use('/api/public/hero', heroPublicRouter);
+  app.use('/api/public/gallery', galleryPublicRouter);
+  app.use('/api/public/contact', contactPublicRouter);
+
+  // Locally stored uploads (when Cloudinary isn't configured). Files are re-encoded images or
+  // magic-byte-checked videos with random names; served with no-sniff and a locked-down CSP.
+  app.use(
+    '/uploads',
+    (_req, res, next) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+      res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+      next();
+    },
+    express.static(UPLOAD_DIR, { index: false, dotfiles: 'deny', fallthrough: false, maxAge: '30d', immutable: true }),
+  );
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

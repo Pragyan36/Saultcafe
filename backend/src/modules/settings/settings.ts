@@ -58,10 +58,6 @@ const settingsSchema = new Schema(
       maxDaysAhead: { type: Number, default: 60 },
       autoConfirm: { type: Boolean, default: false },
     },
-    legal: {
-      privacyHtml: { type: String, default: '' },
-      termsHtml: { type: String, default: '' },
-    },
   },
   { timestamps: true },
 );
@@ -122,8 +118,6 @@ export function publicSettings(s: Awaited<ReturnType<typeof getSettings>>) {
       payAtPickup: s.ordering?.payAtPickup ?? true,
     },
     reservations: { enabled: s.reservations?.enabled ?? false, maxPartySize: s.reservations?.maxPartySize },
-    hasPrivacy: !!s.legal?.privacyHtml,
-    hasTerms: !!s.legal?.termsHtml,
   };
 }
 
@@ -132,7 +126,9 @@ settingsPublicRouter.get(
   '/',
   ah(async (_req, res) => {
     res.set('Cache-Control', 'public, max-age=30');
-    res.json(publicSettings(await getSettings()));
+    const legal = await mongoose.connection.collection('websitecontents').find({ key: { $in: ['privacy', 'terms'] }, 'data.body': { $nin: ['', null] } }).project({ key: 1 }).toArray();
+    const has = new Set(legal.map((d) => d.key));
+    res.json({ ...publicSettings(await getSettings()), hasPrivacy: has.has('privacy'), hasTerms: has.has('terms') });
   }),
 );
 
@@ -201,8 +197,7 @@ settingsAdminRouter.get(
   '/',
   permit('settings.read'),
   ah(async (_req, res) => {
-    const { legal: _l, ...rest } = await getSettings();
-    res.json(rest);
+    res.json(await getSettings());
   }),
 );
 
@@ -214,7 +209,6 @@ settingsAdminRouter.put(
     const before = await getSettings();
     const after = await RestaurantSettings.findOneAndUpdate({ key: 'default' }, { $set: body }, { new: true, runValidators: true }).lean();
     await audit(req, { action: 'settings.update', entity: 'RestaurantSettings', entityId: String(before._id), before, after });
-    const { legal: _l, ...rest } = after!;
-    res.json(rest);
+    res.json(after);
   }),
 );

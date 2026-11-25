@@ -31,6 +31,9 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
       error: { code: 'DUPLICATE', message: 'That already exists.', details: { keys: Object.keys(err.keyPattern ?? {}) } },
     });
   }
+  if (typeof err?.status === 'number' && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: { code: err.status === 404 ? 'NOT_FOUND' : 'BAD_REQUEST', message: err.status === 404 ? 'Not found.' : 'Bad request.' } });
+  }
   logger.error({ err, path: req.path, requestId: req.requestId }, 'unhandled error');
   res.status(500).json({
     error: { code: 'SERVER_ERROR', message: 'Something went wrong.', ...(isProd ? {} : { details: String(err?.message ?? err) }) },

@@ -7,9 +7,13 @@ import { escapeRegex, idParams, objectId } from '../../utils/objectId.js';
 import { paged, pageQuery, skip } from '../../utils/pagination.js';
 import { uniqueSlug } from '../../utils/slug.js';
 import { audit } from '../audit/audit.js';
+import { FileAsset } from '../uploads/fileAsset.model.js';
+import { registerAssetUsage } from '../uploads/uploads.routes.js';
 import { DIETARY, MenuCategory, MenuItem, ProductOption } from './menu.models.js';
 
 export const menuAdminRouter = Router();
+
+registerAssetUsage(async (id) => !!(await MenuItem.exists({ image: id, deletedAt: null })) || !!(await MenuCategory.exists({ image: id, deletedAt: null })));
 
 const cents = z.number().int('Use whole cents.').min(0).max(1_000_000);
 const text = (max: number) => z.string().trim().max(max);
@@ -217,7 +221,10 @@ const itemBody = z
   })
   .strict();
 
-async function assertRefs(body: { category?: string; optionGroups?: string[] }) {
+async function assertRefs(body: { category?: string; optionGroups?: string[]; image?: string | null }) {
+  if (body.image && !(await FileAsset.exists({ _id: body.image, kind: 'image', deletedAt: null }))) {
+    throw badRequest('Choose an image from the media library.', { fields: { image: 'Image not found.' } });
+  }
   if (body.category && !(await MenuCategory.exists({ _id: body.category, deletedAt: null }))) {
     throw badRequest('Category not found.', { fields: { category: 'Category not found.' } });
   }
