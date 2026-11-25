@@ -10,6 +10,8 @@ import { contentAdminRouter } from './content/content.js';
 import { galleryAdminRouter } from './gallery/gallery.js';
 import { heroAdminRouter } from './hero/hero.js';
 import { uploadsRouter } from './uploads/uploads.routes.js';
+import { hoursAdminRouter } from './opening-hours/hours.js';
+import { reservationsAdminRouter } from './reservations/reservations.js';
 import { rolesRouter } from './staff/roles.routes.js';
 import { staffRouter } from './staff/staff.routes.js';
 
@@ -35,3 +37,5 @@ adminRouter.use('/hero', heroAdminRouter);
 adminRouter.use('/content', contentAdminRouter);
 adminRouter.use('/gallery', galleryAdminRouter);
 adminRouter.use('/messages', contactAdminRouter);
+adminRouter.use('/hours', hoursAdminRouter);
+adminRouter.use('/reservations', reservationsAdminRouter);

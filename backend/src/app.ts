@@ -20,6 +20,8 @@ import { contentPublicRouter } from './modules/content/content.js';
 import { galleryPublicRouter } from './modules/gallery/gallery.js';
 import { heroPublicRouter } from './modules/hero/hero.js';
 import { UPLOAD_DIR } from './modules/uploads/storage.js';
+import { hoursPublicRouter } from './modules/opening-hours/hours.js';
+import { reservationsPublicRouter } from './modules/reservations/reservations.js';
 
 export const WEBHOOK_PATHS = ['/api/payments/stripe/webhook'];
 
@@ -91,6 +93,8 @@ export function createApp() {
   app.use('/api/public/hero', heroPublicRouter);
   app.use('/api/public/gallery', galleryPublicRouter);
   app.use('/api/public/contact', contactPublicRouter);
+  app.use('/api/public/hours', hoursPublicRouter);
+  app.use('/api/reservations', reservationsPublicRouter);
 
   // Locally stored uploads (when Cloudinary isn't configured). Files are re-encoded images or
   // magic-byte-checked videos with random names; served with no-sniff and a locked-down CSP.

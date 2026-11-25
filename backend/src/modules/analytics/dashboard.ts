@@ -1,4 +1,5 @@
 import { Router, type Request } from 'express';
+import { logger } from '../../config/logger.js';
 import { permit } from '../../middleware/auth.js';
 import { ah } from '../../utils/http.js';
 import { AuditLog } from '../audit/audit.js';
@@ -53,7 +54,13 @@ dashboardRouter.get(
   permit('dashboard.read'),
   ah(async (req, res) => {
     const visible = widgets.filter((w) => req.user!.permissions.has(w.permission));
-    const entries = await Promise.all(visible.map(async (w) => [w.key, await w.load(req)] as const));
-    res.json({ generatedAt: new Date().toISOString(), widgets: Object.fromEntries(entries) });
+    // One broken widget must not take down the whole dashboard.
+    const results = await Promise.allSettled(visible.map((w) => w.load(req)));
+    const out: Record<string, unknown> = {};
+    results.forEach((r, i) => {
+      if (r.status === 'fulfilled') out[visible[i]!.key] = r.value;
+      else logger.error({ err: r.reason, widget: visible[i]!.key }, 'dashboard widget failed');
+    });
+    res.json({ generatedAt: new Date().toISOString(), widgets: out });
   }),
 );
