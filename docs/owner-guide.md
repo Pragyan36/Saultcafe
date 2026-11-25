@@ -24,7 +24,7 @@ What you see in the sidebar depends on your role.
 - **Sales analytics** — sales by day/week/month, best sellers, busiest hours, codes used; download CSV.
 
 ## Website
-- **Homepage** — every heading and paragraph, the price badge, award badge, feature strip, quality section.
+- **Homepage** — every heading and paragraph, the price badge, the white hero badge, feature strip, quality section.
 - **Hero video** — upload a new video and *Make live*; switch back to the original any time (it can't be deleted).
 - **Gallery** — upload photos, add captions, reorder, show/hide.
 - **Pages** — About and Contact text, Privacy policy and Terms (they appear once you add text).

@@ -129,9 +129,9 @@ function HomeInner() {
         <Txt label="Text above price" max={20} value={d.priceTag.topLabel} onChange={(v) => up('priceTag', { topLabel: v })} />
         <Txt label="Text below price" max={20} value={d.priceTag.bottomLabel} onChange={(v) => up('priceTag', { bottomLabel: v })} />
       </Section>
-      <Section title="Award badge">
-        <Check label="Show the award badge" checked={d.award.show} onChange={(v) => up('award', { show: v })} />
-        <Txt label="Year" max={6} value={d.award.year} onChange={(v) => up('award', { year: v })} />
+      <Section title="White badge on the hero">
+        <Check label="Show the badge" checked={d.award.show} onChange={(v) => up('award', { show: v })} />
+        <Txt label="Text in the dark circle (short, e.g. an emoji)" max={6} value={d.award.year} onChange={(v) => up('award', { year: v })} />
         <Txt label="Title" max={40} value={d.award.title} onChange={(v) => up('award', { title: v })} />
         <Txt label="Subtitle" max={40} value={d.award.subtitle} onChange={(v) => up('award', { subtitle: v })} />
       </Section>

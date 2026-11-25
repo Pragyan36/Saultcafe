@@ -83,7 +83,7 @@ export async function seedSettings() {
     name: 'SAULT Café',
     shortName: 'SAULT',
     locality: 'Moonah',
-    tagline: "Moonah's local café for hearty food and award-winning coffee, right on Main Road.",
+    tagline: "Moonah's local café for hearty food and proper good coffee, right on Main Road.",
     address: { line1: '110 Main Road', suburb: 'Moonah', state: 'TAS', postcode: '7009', country: 'Australia' },
     phone: '(03) 6273 8833',
     timezone: 'Australia/Hobart',

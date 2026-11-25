@@ -79,21 +79,22 @@ export async function seedContent() {
   );
   const hash = await MenuItem.findOne({ slug: 'house-made-hash-brown' }).lean();
   const body =
-    "SAULT is the café a suburb needs. Regulars stop in for their morning coffee, tradies grab breakfast on the way to a job, and families settle in over carbonara and fish of the day. In 2023 our coffee was named a Toby's Estate Local Legend.";
+    "SAULT is the café a suburb needs. Regulars stop in for their morning coffee, tradies grab breakfast on the way to a job, and families settle in over carbonara and fish of the day.";
   const defaults: Record<string, unknown> = {
     home: {
       hero: {
         script: "Moonah's local café",
         headline: 'Hearty food &',
-        headlineAccent: 'award-winning coffee',
+        headlineAccent: 'proper good coffee',
         lede: 'House-made hash browns, baked eggs, creamy pasta, burgers and fish of the day. Cooked fresh on Main Road, Tuesday to Sunday.',
       },
       priceTag: { show: !!hash, itemId: hash ? String(hash._id) : null, topLabel: 'Hash brown', bottomLabel: 'Bestseller' },
-      award: { show: true, year: '2023', title: 'Local Legend', subtitle: "Toby's Estate" },
+      // Hero badge (white pill). The café has not won an award, so it carries a slogan, not a claim.
+      award: { show: true, year: '☕', title: 'Fresh food, good mood', subtitle: 'Your Main Road local' },
       features: [
         { icon: 'i-chef', title: 'Made fresh', text: 'Hash browns made in-house' },
         { icon: 'i-bag', title: 'Order ahead', text: 'Online, ready for pickup' },
-        { icon: 'i-cup', title: 'Great coffee', text: 'Local Legend 2023' },
+        { icon: 'i-cup', title: 'Great coffee', text: 'Brewed to order' },
         { icon: 'i-seat', title: 'Dine in', text: 'Six days a week' },
       ],
       popular: { eyebrow: 'Most ordered', title: 'Our popular food items', sub: 'The dishes Moonah orders again and again.' },
@@ -103,7 +104,7 @@ export async function seedContent() {
         body,
         checks: ['Hash browns made by hand', 'Lamb braised for 12 hours', 'Gluten-free options', 'Vegetarian dishes', 'Dine in or pick up', 'Fresh juices & smoothies'],
         image: String(quality!._id),
-        stamp: { show: true, line1: 'Local', line2: 'Legend', small: '2023' },
+        stamp: { show: true, line1: 'Made', line2: 'fresh', small: 'Moonah' },
       },
       specials: { eyebrow: "Sault's specials", title: 'The big plates', sub: 'Proper lunches, served all day.', note: 'Add a mushroom, diane or pepper sauce to any special.' },
       orderBand: { title: 'Hungry? Order ahead.', text: 'Order online and pick it up hot from 110 Main Road.' },

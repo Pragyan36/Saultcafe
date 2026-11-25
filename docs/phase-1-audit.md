@@ -123,7 +123,7 @@ invented. Owner can change all of it in admin.
 - Name: SAULT Café, Moonah. Address: 110 Main Road, Moonah TAS 7009. Phone: (03) 6273 8833.
 - Timezone: Australia/Hobart. Currency: AUD, prices GST-inclusive.
 - Hours: Sun 8:00–16:00, Mon closed, Tue–Fri 7:00–16:00, Sat 7:30–16:00.
-- Award copy: "Local Legend 2023 — Toby's Estate".
+- Award copy: "Local Legend 2023 — Toby's Estate". **Owner confirmed (2026-11-25) this award was never won** — removed from all seed copy and replaced with a slogan; `original-ui/` keeps the old text only as the frozen design reference.
 - Menu: 8 groups (Popular, Sault's specials, Pasta, Burgers, All day, Salads, Sides, Drinks), ~50 items with prices.
   Options: specials take sauce (No / Mushroom / Diane / Pepper); Milkshake flavour; Fresh juice type. Option
   surcharges are **not** stated → seeded at $0, owner sets real values.
