@@ -74,7 +74,7 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | coupons, promotions | `/offers/coupons` and `/offers/promotions` CRUD (used codes can't be deleted) | `offers.*` | ✅ P8 |
 | reviews | GET `/reviews?status`, PATCH status/reply, DELETE | `reviews.*` | ✅ P8 |
 | notifications | GET `/notifications` (by your permissions, unread count), POST `/:id/read`, POST `/read-all` | signed-in staff | ✅ P8 |
-| analytics | GET `/analytics/sales?from&to&group` | `analytics.read` | P9 |
+| analytics | GET `/analytics/sales?from&to&group=day|week|month` → totals, series, best sellers, hours, coupons, booking counts | `analytics.read` | ✅ P9 |
 | settings | GET/PUT `/settings` (whole document, strict) | `settings.*` | ✅ P4 (UI in P5) |
 
 ## Pricing rule (Phase 4)

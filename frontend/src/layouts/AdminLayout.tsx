@@ -4,26 +4,27 @@ import { useAuth } from '../hooks/useAuth';
 import '../styles/admin.css';
 
 /** Sidebar entries. Each phase adds its sections here; an entry only shows if the user has its permission. */
-export const ADMIN_NAV: { to: string; label: string; perm: string; end?: boolean }[] = [
-  { to: '/admin', label: 'Dashboard', perm: 'dashboard.read', end: true },
-  { to: '/admin/orders', label: 'Orders', perm: 'orders.read' },
-  { to: '/admin/reservations', label: 'Reservations', perm: 'reservations.read' },
-  { to: '/admin/menu', label: 'Menu items', perm: 'menu.read' },
-  { to: '/admin/categories', label: 'Categories', perm: 'menu.read' },
-  { to: '/admin/options', label: 'Options', perm: 'menu.read' },
-  { to: '/admin/customers', label: 'Customers', perm: 'customers.read' },
-  { to: '/admin/offers', label: 'Offers & coupons', perm: 'offers.read' },
-  { to: '/admin/reviews', label: 'Reviews', perm: 'reviews.read' },
-  { to: '/admin/messages', label: 'Messages', perm: 'customers.read' },
-  { to: '/admin/homepage', label: 'Homepage', perm: 'content.read' },
-  { to: '/admin/hero', label: 'Hero video', perm: 'content.read' },
-  { to: '/admin/gallery', label: 'Gallery', perm: 'content.read' },
-  { to: '/admin/pages', label: 'Pages', perm: 'content.read' },
-  { to: '/admin/hours', label: 'Opening hours', perm: 'settings.read' },
-  { to: '/admin/settings', label: 'Settings', perm: 'settings.read' },
-  { to: '/admin/staff', label: 'Staff', perm: 'staff.read' },
-  { to: '/admin/roles', label: 'Roles & permissions', perm: 'roles.read' },
-  { to: '/admin/audit-logs', label: 'Audit log', perm: 'audit.read' },
+export const ADMIN_NAV: { to: string; label: string; perm: string; end?: boolean; group: string }[] = [
+  { to: '/admin', label: 'Dashboard', perm: 'dashboard.read', end: true, group: 'Today' },
+  { to: '/admin/orders', label: 'Orders', perm: 'orders.read', group: 'Today' },
+  { to: '/admin/reservations', label: 'Reservations', perm: 'reservations.read', group: 'Today' },
+  { to: '/admin/messages', label: 'Messages', perm: 'customers.read', group: 'Today' },
+  { to: '/admin/menu', label: 'Menu items', perm: 'menu.read', group: 'Menu' },
+  { to: '/admin/categories', label: 'Categories', perm: 'menu.read', group: 'Menu' },
+  { to: '/admin/options', label: 'Options', perm: 'menu.read', group: 'Menu' },
+  { to: '/admin/customers', label: 'Customers', perm: 'customers.read', group: 'Guests' },
+  { to: '/admin/offers', label: 'Offers & coupons', perm: 'offers.read', group: 'Guests' },
+  { to: '/admin/reviews', label: 'Reviews', perm: 'reviews.read', group: 'Guests' },
+  { to: '/admin/analytics', label: 'Sales analytics', perm: 'analytics.read', group: 'Guests' },
+  { to: '/admin/homepage', label: 'Homepage', perm: 'content.read', group: 'Website' },
+  { to: '/admin/hero', label: 'Hero video', perm: 'content.read', group: 'Website' },
+  { to: '/admin/gallery', label: 'Gallery', perm: 'content.read', group: 'Website' },
+  { to: '/admin/pages', label: 'Pages', perm: 'content.read', group: 'Website' },
+  { to: '/admin/hours', label: 'Opening hours', perm: 'settings.read', group: 'Business' },
+  { to: '/admin/settings', label: 'Settings', perm: 'settings.read', group: 'Business' },
+  { to: '/admin/staff', label: 'Staff', perm: 'staff.read', group: 'Business' },
+  { to: '/admin/roles', label: 'Roles & permissions', perm: 'roles.read', group: 'Business' },
+  { to: '/admin/audit-logs', label: 'Audit log', perm: 'audit.read', group: 'Business' },
 ];
 
 export function AdminLayout() {
@@ -46,11 +47,20 @@ export function AdminLayout() {
         </div>
         {can('notifications.read') && <NotificationsBell />}
         <nav aria-label="Admin">
-          {ADMIN_NAV.filter((n) => can(n.perm)).map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end}>
-              {n.label}
-            </NavLink>
-          ))}
+          {[...new Set(ADMIN_NAV.map((n) => n.group))].map((g) => {
+            const items = ADMIN_NAV.filter((n) => n.group === g && can(n.perm));
+            if (!items.length) return null;
+            return (
+              <div key={g} role="group" aria-label={g}>
+                <div className="nav-group">{g}</div>
+                {items.map((n) => (
+                  <NavLink key={n.to} to={n.to} end={n.end}>
+                    {n.label}
+                  </NavLink>
+                ))}
+              </div>
+            );
+          })}
           <NavLink to="/admin/account">My account</NavLink>
         </nav>
         <div className="who">

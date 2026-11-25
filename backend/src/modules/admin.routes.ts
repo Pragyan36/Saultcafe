@@ -17,6 +17,7 @@ import { customersAdminRouter } from './customers/customers.js';
 import { notificationsAdminRouter } from './notifications/notifications.js';
 import { offersAdminRouter } from './offers/offers.js';
 import { reviewsAdminRouter } from './reviews/reviews.js';
+import { analyticsRouter } from './analytics/analytics.js';
 import { rolesRouter } from './staff/roles.routes.js';
 import { staffRouter } from './staff/staff.routes.js';
 
@@ -49,3 +50,4 @@ adminRouter.use('/customers', customersAdminRouter);
 adminRouter.use('/offers', offersAdminRouter);
 adminRouter.use('/reviews', reviewsAdminRouter);
 adminRouter.use('/notifications', notificationsAdminRouter);
+adminRouter.use('/analytics', analyticsRouter);

@@ -194,8 +194,17 @@ export function startIntro(root: HTMLElement): IntroHandles {
   }
   if (!location.hash) scrollTo(0, 0);
   let cancelled = false;
-  Promise.all([...stage.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))).then(() => {
-    if (!cancelled) requestAnimationFrame(seen ? showPage : play);
+  // Background tabs pause image decoding and animation frames: show the finished page straight away.
+  if (document.visibilityState === 'hidden') {
+    showPage();
+    return { replay: () => play(), destroy: () => ((cancelled = true), resetRun(), document.documentElement.classList.remove('js')) };
+  }
+  const decoded = Promise.all([...stage.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+  Promise.race([decoded, new Promise((r) => setTimeout(r, 2500))]).then(() => {
+    if (cancelled) return;
+    // Opened in a background tab: animation frames are paused, so just show the page.
+    if (document.visibilityState === 'hidden') return showPage();
+    requestAnimationFrame(seen ? showPage : play);
   });
 
   return {

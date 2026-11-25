@@ -26,6 +26,7 @@
 .side nav a{display:block;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:650;font-size:.88rem;letter-spacing:.03em;text-transform:uppercase}
 .side nav a:hover{background:rgba(255,255,255,.06);color:var(--white)}
 .side nav a.active{background:var(--red);color:var(--white)}
+.side .nav-group{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);padding:12px 12px 4px;font-weight:750}
 .side .who{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line-d);font-size:.85rem}
 .side .who b{display:block;color:var(--white)}
 .side .who > span{display:block;margin-bottom:6px}
@@ -93,5 +94,7 @@ table.t .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   .admin{grid-template-columns:minmax(0,1fr)}
   .side{position:static;height:auto;flex-direction:column}
   .side nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow:auto}
+  .side nav > div{display:flex;gap:2px}
+  .side .nav-group{display:none}
   .side .who{display:flex;justify-content:space-between;align-items:center}
 }

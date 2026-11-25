@@ -22,3 +22,35 @@
 | DB access | Atlas user with readWrite on one database only, IP allowlist, TLS. App never uses an admin DB user. |
 | Errors | central handler; no stack traces in prod responses; request id in logs. |
 | Customer endpoints | order tracking and reservation cancel use unguessable tokens, not sequential ids. |
+
+## Phase 9 security review — results
+
+Automated (`backend/test/security.test.ts`, run with `npm test`):
+
+| Check | Result |
+|---|---|
+| All 21 admin areas refuse anonymous access (401) | pass |
+| Kitchen role refused on every area outside its 5 permissions (403) | pass |
+| Forged JWTs (`alg: none`, wrong key, expired) rejected | pass |
+| Staff cannot raise their own role/permissions | pass |
+| CSRF token required on admin writes; foreign `Origin` rejected | pass |
+| CORS only allows configured origins, with credentials | pass |
+| Helmet headers: CSP, nosniff, frame protection, no-referrer | pass |
+| NoSQL operators stripped + strict schemas reject unknown keys; 200 kB body cap (413) | pass |
+| Script-like text stored as plain text, only returned as JSON; React escapes on display; no HTML rendering of user content anywhere | pass |
+| Sign-in rate limit returns 429 | pass |
+| Uploads: magic-byte check, SVG/HTML refused, images re-encoded, sandbox CSP on `/uploads` | pass (content.test.ts) |
+| Order totals ignore client prices; unknown fields rejected | pass (orders.test.ts) |
+| Stripe webhook: bad signature 400, replay ignored, amount mismatch ignored | pass (stripe.test.ts) |
+| Customer order tracking / booking cancel need the secret token | pass |
+| Realtime: anonymous sockets get no staff events; customers only their own order | pass (phase8.test.ts) |
+
+`npm audit --omit=dev`: 0 vulnerabilities in backend and frontend (2026-11-25).
+
+Housekeeping: card checkouts not paid within 60 minutes are cancelled automatically and their coupon use returned.
+
+Residual items for the owner / host (cannot be done in code):
+- Use HTTPS only; set `NODE_ENV=production` (enables Secure cookies + HSTS) and `TRUST_PROXY=1` behind a proxy.
+- Atlas: dedicated DB user with `readWrite` on the `sault` database only; restrict Network Access to the server's IP.
+- Keep `.env` out of git (already ignored) and rotate `JWT_ACCESS_SECRET` if it is ever exposed (this signs everyone out).
+- Enable 2-factor sign-in on the Atlas, Cloudinary, Stripe and email-provider accounts.

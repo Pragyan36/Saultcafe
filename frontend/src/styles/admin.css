@@ -27,6 +27,7 @@
 :where(.admin, .auth-wrap) .side nav a{display:block;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:650;font-size:.88rem;letter-spacing:.03em;text-transform:uppercase}
 :where(.admin, .auth-wrap) .side nav a:hover{background:rgba(255,255,255,.06);color:var(--white)}
 :where(.admin, .auth-wrap) .side nav a.active{background:var(--red);color:var(--white)}
+:where(.admin, .auth-wrap) .side .nav-group{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);padding:12px 12px 4px;font-weight:750}
 :where(.admin, .auth-wrap) .side .who{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line-d);font-size:.85rem}
 :where(.admin, .auth-wrap) .side .who b{display:block;color:var(--white)}
 :where(.admin, .auth-wrap) .side .who > span{display:block;margin-bottom:6px}
@@ -94,5 +95,7 @@
   .admin{grid-template-columns:minmax(0,1fr)}
   :where(.admin, .auth-wrap) .side{position:static;height:auto;flex-direction:column}
   :where(.admin, .auth-wrap) .side nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow:auto}
+  :where(.admin, .auth-wrap) .side nav > div{display:flex;gap:2px}
+  :where(.admin, .auth-wrap) .side .nav-group{display:none}
   :where(.admin, .auth-wrap) .side .who{display:flex;justify-content:space-between;align-items:center}
 }

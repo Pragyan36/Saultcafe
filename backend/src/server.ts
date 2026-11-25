@@ -4,12 +4,14 @@ import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { attachRealtime } from './modules/notifications/notifications.js';
+import { startOrderCleanup } from './modules/orders/cleanup.js';
 
 async function main() {
   await connectDb(env.MONGODB_URI);
   const app = createApp();
   const server = http.createServer(app);
   attachRealtime(server);
+  startOrderCleanup();
   server.listen(env.PORT, () => logger.info(`API listening on http://localhost:${env.PORT}`));
 
   const shutdown = async (signal: string) => {

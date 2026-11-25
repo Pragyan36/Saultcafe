@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
+import compression from 'compression';
+import fs from 'node:fs';
+import path from 'node:path';
 import express from 'express';
 import mongoSanitize from 'express-mongo-sanitize';
 import helmet from 'helmet';
@@ -72,6 +75,7 @@ export function createApp() {
       maxAge: 600,
     }),
   );
+  app.use(compression());
   app.use(globalLimiter);
   app.use(cookieParser());
 
@@ -119,6 +123,17 @@ export function createApp() {
   );
 
   app.use('/api', notFoundHandler);
+
+  // Production: serve the built React site from the same origin (cookies stay first-party).
+  const dist = env.FRONTEND_DIST ? path.resolve(env.FRONTEND_DIST) : '';
+  if (dist && fs.existsSync(path.join(dist, 'index.html'))) {
+    app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y', index: false }));
+    app.use(express.static(dist, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api\/|uploads\/|socket\.io\/).*/, (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(path.join(dist, 'index.html'));
+    });
+  }
   app.use(errorHandler);
   return app;
 }

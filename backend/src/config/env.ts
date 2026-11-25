@@ -17,6 +17,8 @@ const schema = z.object({
     .transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean)),
   PUBLIC_SITE_URL: z.string().url().default('http://localhost:5173'),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  /** Path to frontend/dist; when set the API also serves the website. */
+  FRONTEND_DIST: optional,
 
   SEED_OWNER_EMAIL: optional,
   SEED_OWNER_PASSWORD: optional,
