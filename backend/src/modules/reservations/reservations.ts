@@ -17,6 +17,7 @@ import { sha256 } from '../auth/tokens.js';
 import { sendMail } from '../notifications/mailer.js';
 import { loadHours } from '../opening-hours/hours.js';
 import { getSettings } from '../settings/settings.js';
+import { Customer, upsertCustomer } from '../customers/customer.model.js';
 
 /* ---------- model ---------- */
 export const RES_STATUS = ['PENDING', 'CONFIRMED', 'REJECTED', 'CANCELLED', 'SEATED', 'COMPLETED', 'NO_SHOW'] as const;
@@ -116,7 +117,7 @@ async function notify(r: InstanceType<typeof Reservation>, kind: 'received' | 'c
     cancelled: `Your booking for ${describe(r)} has been cancelled.`,
     changed: `Your booking has been updated: ${describe(r)}.`,
   };
-  if (r.contact!.email) {
+  if (r.contact!.email && s.notifications?.emailCustomers !== false) {
     await sendMail({
       to: r.contact!.email,
       kind: `reservation_${kind}`,
@@ -124,7 +125,7 @@ async function notify(r: InstanceType<typeof Reservation>, kind: 'received' | 'c
       text: `${lines[kind]}\n\nBooking ${r.code}\n${token || kind !== 'cancelled' ? `View or cancel: ${manage}\n` : ''}\n${s.name}${s.phone ? ` · ${s.phone}` : ''}`,
     });
   }
-  if (kind === 'received' && s.email) {
+  if (kind === 'received' && s.email && s.notifications?.emailStaffOnReservation !== false) {
     await sendMail({
       to: s.email,
       kind: 'reservation_new_staff',
@@ -189,6 +190,7 @@ reservationsPublicRouter.post(
 
     const token = crypto.randomBytes(24).toString('base64url');
     const status: ResStatus = cfg.autoConfirm ? 'CONFIRMED' : 'PENDING';
+    const customer = await upsertCustomer({ name: b.name, phone: b.phone, email: b.email });
     let r;
     try {
       r = await Reservation.create({
@@ -202,6 +204,7 @@ reservationsPublicRouter.post(
         requests: b.requests,
         status,
         cancelTokenHash: sha256(token),
+        customer: customer!._id,
         history: [{ status, at: new Date(), by: 'customer' }],
       });
     } catch (e) {
@@ -214,6 +217,7 @@ reservationsPublicRouter.post(
       await r.deleteOne();
       throw conflict('Sorry, that time just filled up. Please pick another.');
     }
+    await Customer.updateOne({ _id: customer!._id }, { $inc: { reservationCount: 1 }, $set: { lastVisitAt: r.startsAt } });
     await notify(r, status === 'CONFIRMED' ? 'confirmed' : 'received', token);
     res.status(201).json({ ...publicView(r.toObject()), token });
   }),

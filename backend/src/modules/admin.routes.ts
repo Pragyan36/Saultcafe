@@ -13,6 +13,10 @@ import { uploadsRouter } from './uploads/uploads.routes.js';
 import { hoursAdminRouter } from './opening-hours/hours.js';
 import { reservationsAdminRouter } from './reservations/reservations.js';
 import { ordersAdminRouter } from './orders/orders.js';
+import { customersAdminRouter } from './customers/customers.js';
+import { notificationsAdminRouter } from './notifications/notifications.js';
+import { offersAdminRouter } from './offers/offers.js';
+import { reviewsAdminRouter } from './reviews/reviews.js';
 import { rolesRouter } from './staff/roles.routes.js';
 import { staffRouter } from './staff/staff.routes.js';
 
@@ -41,3 +45,7 @@ adminRouter.use('/messages', contactAdminRouter);
 adminRouter.use('/hours', hoursAdminRouter);
 adminRouter.use('/reservations', reservationsAdminRouter);
 adminRouter.use('/orders', ordersAdminRouter);
+adminRouter.use('/customers', customersAdminRouter);
+adminRouter.use('/offers', offersAdminRouter);
+adminRouter.use('/reviews', reviewsAdminRouter);
+adminRouter.use('/notifications', notificationsAdminRouter);

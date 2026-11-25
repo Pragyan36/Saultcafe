@@ -58,6 +58,12 @@ const settingsSchema = new Schema(
       maxDaysAhead: { type: Number, default: 60 },
       autoConfirm: { type: Boolean, default: false },
     },
+    notifications: {
+      emailStaffOnOrder: { type: Boolean, default: true },
+      emailStaffOnReservation: { type: Boolean, default: true },
+      emailStaffOnContact: { type: Boolean, default: true },
+      emailCustomers: { type: Boolean, default: true },
+    },
   },
   { timestamps: true },
 );
@@ -188,6 +194,10 @@ const settingsBody = z
         autoConfirm: z.boolean(),
       })
       .strict(),
+    notifications: z
+      .object({ emailStaffOnOrder: z.boolean(), emailStaffOnReservation: z.boolean(), emailStaffOnContact: z.boolean(), emailCustomers: z.boolean() })
+      .strict()
+      .optional(),
   })
   .strict();
 

@@ -3,11 +3,13 @@ import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
+import { attachRealtime } from './modules/notifications/notifications.js';
 
 async function main() {
   await connectDb(env.MONGODB_URI);
   const app = createApp();
   const server = http.createServer(app);
+  attachRealtime(server);
   server.listen(env.PORT, () => logger.info(`API listening on http://localhost:${env.PORT}`));
 
   const shutdown = async (signal: string) => {

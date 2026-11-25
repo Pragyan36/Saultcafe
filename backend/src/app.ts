@@ -24,6 +24,9 @@ import { hoursPublicRouter } from './modules/opening-hours/hours.js';
 import { reservationsPublicRouter } from './modules/reservations/reservations.js';
 import { ordersPublicRouter } from './modules/orders/orders.js';
 import { paymentsWebhookRouter } from './modules/orders/payments.js';
+import './modules/notifications/wiring.js';
+import { offersPublicRouter } from './modules/offers/offers.js';
+import { reviewsPublicRouter } from './modules/reviews/reviews.js';
 
 export const WEBHOOK_PATHS = ['/api/payments/stripe/webhook'];
 
@@ -99,6 +102,8 @@ export function createApp() {
   app.use('/api/reservations', reservationsPublicRouter);
   app.use('/api/orders', ordersPublicRouter);
   app.use('/api/payments', paymentsWebhookRouter);
+  app.use('/api/public/promotions', offersPublicRouter);
+  app.use('/api/public/reviews', reviewsPublicRouter);
 
   // Locally stored uploads (when Cloudinary isn't configured). Files are re-encoded images or
   // magic-byte-checked videos with random names; served with no-sniff and a locked-down CSP.

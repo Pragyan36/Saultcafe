@@ -9,6 +9,7 @@ import { idParams } from '../../utils/objectId.js';
 import { paged, pageQuery, skip } from '../../utils/pagination.js';
 import { sendMail } from '../notifications/mailer.js';
 import { getSettings } from '../settings/settings.js';
+import { notify } from '../notifications/notifications.js';
 
 const msgSchema = new Schema(
   {
@@ -44,7 +45,8 @@ contactPublicRouter.post(
     const { website: _hp, ...data } = body;
     await ContactMessage.create({ ...data, ip: req.ip });
     const s = await getSettings();
-    if (s.email) {
+    await notify({ type: 'contact.new', title: `Message from ${data.name}`, body: data.message.slice(0, 140), link: '/admin/messages', audience: 'customers.read' });
+    if (s.email && s.notifications?.emailStaffOnContact !== false) {
       await sendMail({
         to: s.email,
         kind: 'contact',

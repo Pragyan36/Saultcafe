@@ -34,7 +34,8 @@ async function announce(o: OrderDoc, token?: string) {
   const s = await getSettings();
   const lines = o.items.map((i) => `${i.qty} × ${i.name}${i.variation?.name ? ` (${i.variation.name})` : ''}${i.options.length ? ` [${i.options.map((x) => x.name).join(', ')}]` : ''} — ${money(i.lineTotalCents)}`).join('\n');
   const where = o.fulfilment === 'delivery' ? `Delivery to ${o.address?.street}, ${o.address?.suburb}` : `Pickup from ${s.address?.line1}, ${s.address?.suburb}`;
-  if (o.contact!.email) {
+  const n = s.notifications;
+  if (o.contact!.email && n?.emailCustomers !== false) {
     await sendMail({
       to: o.contact!.email,
       kind: 'order_confirmation',
@@ -42,7 +43,7 @@ async function announce(o: OrderDoc, token?: string) {
       text: `Thanks ${o.contact!.name}! We've got your order.\n\n${lines}\n\nTotal ${money(o.totalCents)} (GST incl. ${money(o.gstCents)})\n${where}, ${o.scheduledLabel}.\n${o.paymentMethod === 'in_store' ? 'Pay at the counter when you collect.' : 'Paid by card.'}\n${token ? `\nTrack your order: ${trackUrl(o, token)}\n` : ''}\n${s.name}${s.phone ? ` · ${s.phone}` : ''}`,
     });
   }
-  if (s.email) {
+  if (s.email && n?.emailStaffOnOrder !== false) {
     await sendMail({ to: s.email, kind: 'order_new_staff', subject: `New order ${o.number} · ${money(o.totalCents)}`, text: `${o.contact!.name} (${o.contact!.phone})\n${where}, ${o.scheduledLabel}\n\n${lines}\n${o.notes ? `\nNotes: ${o.notes}` : ''}` });
   }
   emitOrder?.(o, 'created');
