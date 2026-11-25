@@ -9,7 +9,7 @@ interface Dashboard {
   generatedAt: string;
   widgets: {
     staff?: { active: number };
-    orders?: { enabled: boolean; active: number; today: number; salesTodayCents: number; newPending: number };
+    orders?: { enabled: boolean; active: number; date: string; today: number; salesTodayCents: number; week: number; salesWeekCents: number; newPending: number };
     reviews?: { pending: number };
     menu?: { items: number; soldOut: { id: string; name: string }[] };
     reservations?: { enabled: boolean; today: number; covers: number; pending: number; next: { code: string; name: string; time: string; partySize: number; status: string }[] };
@@ -36,7 +36,17 @@ export function DashboardPage() {
         {w?.orders && (
           <Link to="/admin/orders" className="card stat" style={{ textDecoration: 'none' }}>
             <b>${(w.orders.salesTodayCents / 100).toFixed(2)}</b>
-            <span>Online sales today · {w.orders.today} orders</span>
+            <span>
+              Online sales today{w.orders.date ? ` (${fmtDay(w.orders.date)})` : ''} · {w.orders.today} {w.orders.today === 1 ? 'order' : 'orders'}
+            </span>
+          </Link>
+        )}
+        {w?.orders?.salesWeekCents !== undefined && (
+          <Link to="/admin/analytics" className="card stat" style={{ textDecoration: 'none' }}>
+            <b>${(w.orders.salesWeekCents / 100).toFixed(2)}</b>
+            <span>
+              Last 7 days · {w.orders.week} {w.orders.week === 1 ? 'order' : 'orders'}
+            </span>
           </Link>
         )}
         {w?.reservations && (
@@ -101,3 +111,6 @@ export function DashboardPage() {
     </>
   );
 }
+
+/** "2026-11-26" → "Thu 26 Nov" (the café's date, not the viewer's). */
+const fmtDay = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });

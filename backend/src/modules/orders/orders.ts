@@ -8,7 +8,7 @@ import { parse } from '../../middleware/validate.js';
 import { ah, badRequest, notFound } from '../../utils/http.js';
 import { idParams } from '../../utils/objectId.js';
 import { paged, pageQuery, skip } from '../../utils/pagination.js';
-import { isDate, localNow, toUtc } from '../../utils/time.js';
+import { addDays, isDate, localNow, toUtc } from '../../utils/time.js';
 import { registerDashboardWidget } from '../analytics/dashboard.js';
 import { audit } from '../audit/audit.js';
 import { sha256 } from '../auth/tokens.js';
@@ -332,11 +332,24 @@ registerDashboardWidget({
   load: async () => {
     const s = await getSettings();
     const today = localNow(s.timezone).date;
+    // "Today" means the café's day (restaurant time zone), same as analytics.
     const from = toUtc(today, 0, s.timezone);
-    const [active, todays] = await Promise.all([
+    const weekFrom = toUtc(addDays(today, -6), 0, s.timezone);
+    const sale = { status: { $nin: ['CANCELLED', 'REFUNDED'] }, paymentStatus: { $nin: ['awaiting_payment', 'failed'] } };
+    const [active, week] = await Promise.all([
       Order.countDocuments({ status: { $in: ['PENDING', 'ACCEPTED', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY'] }, paymentStatus: { $ne: 'awaiting_payment' } }),
-      Order.find({ createdAt: { $gte: from }, status: { $nin: ['CANCELLED', 'REFUNDED'] }, paymentStatus: { $ne: 'awaiting_payment' } }).select('totalCents').lean(),
+      Order.find({ createdAt: { $gte: weekFrom }, ...sale }).select('totalCents createdAt').lean(),
     ]);
-    return { enabled: !!s.ordering?.enabled, active, today: todays.length, salesTodayCents: todays.reduce((n, o) => n + o.totalCents, 0), newPending: await Order.countDocuments({ status: 'PENDING', paymentStatus: { $ne: 'awaiting_payment' } }) };
+    const todays = week.filter((o) => o.createdAt >= from);
+    return {
+      enabled: !!s.ordering?.enabled,
+      active,
+      date: today,
+      today: todays.length,
+      salesTodayCents: todays.reduce((n, o) => n + o.totalCents, 0),
+      week: week.length,
+      salesWeekCents: week.reduce((n, o) => n + o.totalCents, 0),
+      newPending: await Order.countDocuments({ status: 'PENDING', paymentStatus: { $ne: 'awaiting_payment' } }),
+    };
   },
 });

@@ -1,5 +1,8 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import { z } from 'zod';
+
+// Tests must never pick up real keys from backend/.env (e.g. Stripe test keys).
+if (process.env.NODE_ENV !== 'test') dotenv.config({ quiet: true });
 
 const optional = z
   .string()
