@@ -196,6 +196,7 @@ const itemBody = z
     dietary: z.array(z.enum(DIETARY)).max(4).default([]),
     isAvailable: z.boolean().default(true),
     isFeatured: z.boolean().default(false),
+    featuredSort: z.number().int().min(0).max(999).default(0),
     isSpecial: z.boolean().default(false),
     variations: z
       .array(

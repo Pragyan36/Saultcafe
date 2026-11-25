@@ -27,10 +27,10 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 ## Public site (`/api/public`)
 | Method | Path | Status |
 |---|---|---|
-| GET | `/settings` (public subset) | P5 |
+| GET | `/settings` (public subset) | ✅ P4 |
 | GET | `/hours` (weekly + upcoming special days + open-now) | P6 |
-| GET | `/menu` (active categories with available items) | P4 |
-| GET | `/menu/items/:slug` | P4 |
+| GET | `/menu` (active categories, items incl. sold-out flag, option groups) | ✅ P4 |
+| GET | `/menu/items/:slug` | ✅ P4 |
 | GET | `/content/:key`, `/hero`, `/gallery` | P5 |
 | GET | `/promotions` | P8 |
 | GET | `/reviews` (approved) · POST `/reviews` | P8 |
@@ -58,9 +58,9 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | staff | CRUD `/staff` | `staff.*` | ✅ P3 |
 | roles | CRUD `/roles`, GET `/permissions` | `roles.*` | ✅ P3 |
 | audit | GET `/audit-logs` | `audit.read` | ✅ P3 |
-| categories | CRUD `/categories`, PATCH `/categories/reorder` | `menu.*` | P4 |
-| items | CRUD `/items`, PATCH `/items/:id/availability` | `menu.*` | P4 |
-| option groups | CRUD `/option-groups` | `menu.*` | P4 |
+| categories | `/menu/categories` CRUD, PATCH `/menu/categories/reorder` | `menu.*` | ✅ P4 |
+| items | `/menu/items` CRUD (+ `?category&q&available`), PATCH `/menu/items/reorder`; availability = PATCH `{isAvailable}` | `menu.*` | ✅ P4 |
+| option groups | `/menu/option-groups` GET/POST/PUT/DELETE | `menu.*` | ✅ P4 |
 | uploads | POST `/uploads` | `media.write` | P5 |
 | hero | CRUD `/hero`, POST `/hero/:id/activate` | `content.write` | P5 |
 | content | GET/PUT `/content/:key` | `content.*` | P5 |
@@ -73,4 +73,9 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | reviews | list, PATCH moderate/reply | `reviews.*` | P8 |
 | notifications | list, mark read | any staff | P8 |
 | analytics | GET `/analytics/sales?from&to&group` | `analytics.read` | P9 |
-| settings | GET/PUT `/settings` | `settings.*` | P3/P5 |
+| settings | GET/PUT `/settings` (whole document, strict) | `settings.*` | ✅ P4 (UI in P5) |
+
+## Pricing rule (Phase 4)
+`modules/menu/pricing.ts → priceLines()` is the only place item prices are calculated. Input lines carry
+`itemId`, `variationId?`, `choiceIds[]`, `qty`. It loads prices from MongoDB, checks availability, category
+visibility, option min/max and that every choice belongs to the item, and returns snapshot lines in cents.

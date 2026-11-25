@@ -30,3 +30,19 @@ for (const j of jobs) {
   fs.writeFileSync(j.out, header + root.toString());
   console.log('wrote', j.out);
 }
+
+// Admin styles: hand-written in admin.src.css, scoped so they never touch the public site.
+{
+  const src = fs.readFileSync('src/styles/admin.src.css', 'utf8');
+  const root = postcss.parse(src);
+  root.walkRules((rule) => {
+    if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
+    rule.selectors = rule.selectors.map((s) => {
+      const t = s.trim();
+      if (/^\.(admin|auth-wrap)\b/.test(t)) return t;
+      return `:where(.admin, .auth-wrap) ${t}`;
+    });
+  });
+  fs.writeFileSync('src/styles/admin.css', '/* GENERATED from admin.src.css by scripts/scope-css.mjs — edit admin.src.css. */\n' + root.toString());
+  console.log('wrote src/styles/admin.css');
+}

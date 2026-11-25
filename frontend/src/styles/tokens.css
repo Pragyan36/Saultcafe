@@ -11,3 +11,9 @@
   color-scheme:light;
 }
 *,*::before,*::after{box-sizing:border-box}
+/* Page-level rules from the original <html>/<body> that can't live inside a scoped wrapper. */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0}
+html:has(.pg-menu){scroll-padding-top:150px}
+html:has(.pg-home){scroll-padding-top:90px}

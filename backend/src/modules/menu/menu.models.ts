@@ -65,6 +65,8 @@ const itemSchema = new Schema(
     isAvailable: { type: Boolean, default: true },
     /** Shown in the homepage "Popular" section. */
     isFeatured: { type: Boolean, default: false },
+    /** Position within "Popular" (lower first). */
+    featuredSort: { type: Number, default: 0 },
     /** Shown in the homepage "Big plates" specials section. */
     isSpecial: { type: Boolean, default: false },
     sortOrder: { type: Number, default: 0 },

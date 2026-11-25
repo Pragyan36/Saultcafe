@@ -14,6 +14,7 @@ import { globalLimiter } from './middleware/rateLimit.js';
 import { adminRouter } from './modules/admin.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { menuPublicRouter } from './modules/menu/menu.public.routes.js';
+import { settingsPublicRouter } from './modules/settings/settings.js';
 
 export const WEBHOOK_PATHS = ['/api/payments/stripe/webhook'];
 
@@ -80,6 +81,7 @@ export function createApp() {
   app.use('/api/auth', authRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api/public/menu', menuPublicRouter);
+  app.use('/api/public/settings', settingsPublicRouter);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

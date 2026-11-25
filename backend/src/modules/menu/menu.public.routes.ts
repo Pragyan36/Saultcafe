@@ -21,6 +21,7 @@ function publicItem(i: Lean, groups: Map<string, Lean>) {
     dietary: i.dietary,
     isAvailable: i.isAvailable,
     isFeatured: i.isFeatured,
+    featuredSort: i.featuredSort ?? 0,
     isSpecial: i.isSpecial,
     variations: (i.variations ?? []).map((v: Lean) => ({
       id: String(v._id),

@@ -7,7 +7,7 @@ import { MenuCategory, MenuItem, ProductOption } from './menu.models.js';
  * Prices are copied, not invented. Option surcharges are not stated in the original UI, so they
  * are seeded at $0 for the owner to set. Runs only when the menu is empty, so owner edits are never overwritten.
  */
-type Seed = { n: string; d?: string; p: number; tag?: string; opts?: 'sauce' | 'shake' | 'juice'; featured?: boolean; special?: boolean; diet?: 'vegetarian' };
+type Seed = { n: string; d?: string; p: number; tag?: string; opts?: 'sauce' | 'shake' | 'juice'; featured?: number; special?: boolean; diet?: 'vegetarian' };
 
 const CATEGORIES: [string, Seed[]][] = [
   [
@@ -25,8 +25,8 @@ const CATEGORIES: [string, Seed[]][] = [
   [
     'Pasta',
     [
-      { n: 'Carbonara', d: 'Bacon, egg, cream, parmesan.', p: 2235, tag: 'Top seller', featured: true },
-      { n: 'Boscaiola', d: 'Bacon, mushroom, cream, parmesan.', p: 2235, tag: 'Top seller', featured: true },
+      { n: 'Carbonara', d: 'Bacon, egg, cream, parmesan.', p: 2235, tag: 'Top seller', featured: 2 },
+      { n: 'Boscaiola', d: 'Bacon, mushroom, cream, parmesan.', p: 2235, tag: 'Top seller', featured: 4 },
       { n: 'Creamy pesto', d: 'Chicken, mushroom, pesto and cream.', p: 2335 },
       { n: 'Salsa rosa', d: 'Chicken, mushroom, pink sauce.', p: 2235 },
       { n: 'Frutti di mare', d: 'Seafood, prawns, spinach, tomato and cream.', p: 2440 },
@@ -49,7 +49,7 @@ const CATEGORIES: [string, Seed[]][] = [
     [
       { n: '12-hour braised lamb', d: 'Lamb shoulder, salad, tzatziki, flatbread, hot chips.', p: 2945 },
       { n: 'Baked eggs', d: 'Mushroom, tomato, chorizo, spinach, 3 eggs, avocado, sourdough.', p: 2540 },
-      { n: 'Calamari', d: 'Lightly fried, with salad and lemon.', p: 2540, tag: 'Top seller', featured: true },
+      { n: 'Calamari', d: 'Lightly fried, with salad and lemon.', p: 2540, tag: 'Top seller', featured: 3 },
       { n: 'Chicken nuggets & chips', p: 1320 },
     ],
   ],
@@ -65,7 +65,7 @@ const CATEGORIES: [string, Seed[]][] = [
   [
     'Sides',
     [
-      { n: 'House-made hash brown', d: 'Crisp, golden and made by hand in our kitchen.', p: 410, tag: 'Bestseller', featured: true },
+      { n: 'House-made hash brown', d: 'Crisp, golden and made by hand in our kitchen.', p: 410, tag: 'Bestseller', featured: 1 },
       { n: 'Beer-battered chips', p: 1015 },
       { n: 'Sault salad', p: 1015 },
       { n: 'Sweet potato fries', p: 915 },
@@ -143,6 +143,7 @@ export async function seedMenu() {
         badges: s.tag ? [s.tag] : [],
         dietary: s.diet ? [s.diet] : [],
         isFeatured: !!s.featured,
+        featuredSort: s.featured ?? 0,
         isSpecial: !!s.special,
         sortOrder: order,
         optionGroups: s.opts ? [groups[s.opts]._id] : [],

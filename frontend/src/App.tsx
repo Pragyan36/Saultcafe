@@ -6,12 +6,19 @@ import { DashboardPage } from './admin/DashboardPage';
 import { RolesPage } from './admin/RolesPage';
 import { StaffPage } from './admin/StaffPage';
 import { AdminLayout } from './layouts/AdminLayout';
+import { CategoriesPage } from './admin/CategoriesPage';
+import { MenuItemsPage } from './admin/MenuItemsPage';
+import { OptionGroupsPage } from './admin/OptionGroupsPage';
+import { MenuPage } from './pages/MenuPage';
+import { ProductPage } from './pages/ProductPage';
 
 export function App() {
   return (
     <Routes>
-      {/* Public site routes arrive in Phase 4/5 (port of original-ui). */}
-      <Route path="/" element={<Navigate to="/admin" replace />} />
+      {/* Home page is ported in Phase 5; until then / shows the menu. */}
+      <Route path="/" element={<Navigate to="/menu" replace />} />
+      <Route path="/menu" element={<MenuPage />} />
+      <Route path="/menu/:slug" element={<ProductPage />} />
 
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin/forgot-password" element={<ForgotPasswordPage />} />
@@ -22,6 +29,9 @@ export function App() {
         <Route path="staff" element={<StaffPage />} />
         <Route path="roles" element={<RolesPage />} />
         <Route path="audit-logs" element={<AuditLogPage />} />
+        <Route path="menu" element={<MenuItemsPage />} />
+        <Route path="categories" element={<CategoriesPage />} />
+        <Route path="options" element={<OptionGroupsPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>

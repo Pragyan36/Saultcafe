@@ -4,6 +4,7 @@ import { HttpError } from '../utils/http.js';
 import { dashboardRouter } from './analytics/dashboard.js';
 import { auditRouter } from './audit/audit.routes.js';
 import { menuAdminRouter } from './menu/menu.admin.routes.js';
+import { settingsAdminRouter } from './settings/settings.js';
 import { rolesRouter } from './staff/roles.routes.js';
 import { staffRouter } from './staff/staff.routes.js';
 
@@ -23,3 +24,4 @@ adminRouter.use('/staff', staffRouter);
 adminRouter.use('/roles', rolesRouter);
 adminRouter.use('/audit-logs', auditRouter);
 adminRouter.use('/menu', menuAdminRouter);
+adminRouter.use('/settings', settingsAdminRouter);
