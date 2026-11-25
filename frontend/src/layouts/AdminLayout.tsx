@@ -5,6 +5,7 @@ import '../styles/admin.css';
 /** Sidebar entries. Each phase adds its sections here; an entry only shows if the user has its permission. */
 export const ADMIN_NAV: { to: string; label: string; perm: string; end?: boolean }[] = [
   { to: '/admin', label: 'Dashboard', perm: 'dashboard.read', end: true },
+  { to: '/admin/orders', label: 'Orders', perm: 'orders.read' },
   { to: '/admin/reservations', label: 'Reservations', perm: 'reservations.read' },
   { to: '/admin/menu', label: 'Menu items', perm: 'menu.read' },
   { to: '/admin/categories', label: 'Categories', perm: 'menu.read' },

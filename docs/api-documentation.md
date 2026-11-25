@@ -39,10 +39,11 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 ## Orders
 | Method | Path | Status |
 |---|---|---|
-| POST | `/api/orders/quote` — server price calculation | P7 |
-| POST | `/api/orders` — create (returns tracking token) | P7 |
-| GET | `/api/orders/track/:publicId?t=token` | P7 |
-| POST | `/api/payments/stripe/webhook` | P7 |
+| GET | `/api/orders/slots?fulfilment=pickup|delivery` → days/times, `card` flag, Stripe publishable key | ✅ P7 |
+| POST | `/api/orders/quote` — server price calculation (lines = ids + qty only) | ✅ P7 |
+| POST | `/api/orders` — create; `paymentMethod` `in_store`|`card`; returns `token` (+ Stripe `clientSecret`) | ✅ P7 |
+| GET | `/api/orders/track/:publicId?t=token` | ✅ P7 |
+| POST | `/api/payments/stripe/webhook` — raw body, Stripe signature verified, idempotent by event id | ✅ P7 |
 
 ## Reservations
 | Method | Path | Status |
@@ -68,7 +69,7 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | messages | GET `/messages`, PATCH `/messages/:id` {status} | `customers.*` | ✅ P5 |
 | hours | GET `/hours`, PUT `/hours/weekly` (7 days), POST/PATCH/DELETE `/hours/special` | `settings.*` | ✅ P6 |
 | reservations | GET `/reservations?date|from&status&q`, GET `/reservations/availability`, POST (phone booking), PATCH `/:id/status`, PATCH `/:id` | `reservations.*` | ✅ P6 |
-| orders | list, GET, PATCH `/orders/:id/status`, POST refund | `orders.*` | P7 |
+| orders | GET `/orders?active|status|date|q`, GET `/:id`, PATCH `/:id/status`, POST `/:id/mark-paid`, POST `/:id/refund` (`orders.refund`) | `orders.*` | ✅ P7 |
 | customers | list, GET, PATCH | `customers.*` | P8 |
 | coupons, promotions | CRUD | `offers.*` | P8 |
 | reviews | list, PATCH moderate/reply | `reviews.*` | P8 |
@@ -96,3 +97,12 @@ hero, content or gallery cannot be deleted; protected originals (hero video, pos
 - Races for the last seats: optimistic re-count after insert; the later booking is withdrawn with a 409.
 - Status flow: PENDING → CONFIRMED/REJECTED/CANCELLED; CONFIRMED → SEATED/NO_SHOW/CANCELLED/COMPLETED; SEATED → COMPLETED.
 - Customers manage bookings via `/reservation/<code>?t=<token>` (token stored hashed).
+
+## Ordering rules (Phase 7)
+- Off until the owner ticks "Take orders on the website" (Settings → Online ordering).
+- Times: `slotMin` grid inside opening hours (special days respected), `pickupLeadMin` / `deliveryLeadMin` notice, next 7 days.
+- Totals: `priceLines()` + delivery zone fee / default fee / free-over threshold + coupon, GST = total ÷ 11. Browser prices are never read; unknown fields are rejected.
+- Coupons: percent (optional cap) or fixed, min spend, date window, total and per-customer limits; redeemed atomically at order time, released on cancel.
+- Card: Stripe PaymentIntent for the server total; order hidden from the kitchen until a verified `payment_intent.succeeded` with matching amount/currency. Without Stripe keys only pay-at-pickup is offered (delivery then unavailable).
+- Status flow: PENDING → ACCEPTED → PREPARING → READY → COMPLETED (pickup) or → OUT_FOR_DELIVERY → COMPLETED; PENDING/ACCEPTED/PREPARING → CANCELLED; paid COMPLETED/CANCELLED → REFUNDED.
+- Customers track orders by an unguessable link; "Your orders" lists orders placed from that browser.

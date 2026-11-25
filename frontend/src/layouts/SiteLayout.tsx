@@ -167,6 +167,7 @@ export function SiteLayout({
                 <li><Link to="/#specials">Specials</Link></li>
                 <li><Link to="/#visit">Visit</Link></li>
                 {s?.reservations.enabled && <li><Link to="/reserve">Book a table</Link></li>}
+                {s?.ordering.enabled && <li><Link to="/orders">Your orders</Link></li>}
                 <li><Link to="/about">About</Link></li>
                 <li><Link to="/gallery">Gallery</Link></li>
                 <li><Link to="/contact">Contact</Link></li>

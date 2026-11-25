@@ -9,6 +9,7 @@ interface Dashboard {
   generatedAt: string;
   widgets: {
     staff?: { active: number };
+    orders?: { enabled: boolean; active: number; today: number; salesTodayCents: number; newPending: number };
     menu?: { items: number; soldOut: { id: string; name: string }[] };
     reservations?: { enabled: boolean; today: number; covers: number; pending: number; next: { code: string; name: string; time: string; partySize: number; status: string }[] };
     recentActivity?: AuditEntry[];
@@ -25,6 +26,18 @@ export function DashboardPage() {
       <PageHead eyebrow={`Hello, ${me?.name.split(' ')[0] ?? ''}`} title="Dashboard" />
       {q.isError && <div className="form-error">Could not load the dashboard.</div>}
       <div className="grid-stats">
+        {w?.orders && (
+          <Link to="/admin/orders" className="card stat" style={{ textDecoration: 'none', background: w.orders.newPending ? '#FFF5F6' : undefined }}>
+            <b>{w.orders.newPending}</b>
+            <span>New orders to accept · {w.orders.active} in progress</span>
+          </Link>
+        )}
+        {w?.orders && (
+          <Link to="/admin/orders" className="card stat" style={{ textDecoration: 'none' }}>
+            <b>${(w.orders.salesTodayCents / 100).toFixed(2)}</b>
+            <span>Online sales today · {w.orders.today} orders</span>
+          </Link>
+        )}
         {w?.reservations && (
           <Link to="/admin/reservations" className="card stat" style={{ textDecoration: 'none' }}>
             <b>{w.reservations.today}</b>

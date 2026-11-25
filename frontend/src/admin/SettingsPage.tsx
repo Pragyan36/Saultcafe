@@ -8,6 +8,7 @@ import { api, ApiError } from '../services/api';
 /** Whole RestaurantSettings document as the API returns it. */
 export type AdminSettings = Record<string, any>;
 const STRIP = ['_id', 'key', 'createdAt', 'updatedAt', '__v'];
+const NL = '\n';
 
 export function useAdminSettings() {
   const qc = useQueryClient();
@@ -111,6 +112,54 @@ function SettingsInner() {
           />
           <SField label="Other ordering link (shown while online ordering is off)" value={s.externalOrderingUrl} onChange={(v) => set('externalOrderingUrl', v)} err={fe.externalOrderingUrl} />
         </Card>
+        <Card title="Online ordering">
+          <label className="check" style={{ marginBottom: 12 }}>
+            <input type="checkbox" checked={!!s.ordering.enabled} onChange={(e) => set('ordering.enabled', e.target.checked)} />
+            <span>Take orders on the website</span>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={!!s.ordering.pickupEnabled} onChange={(e) => set('ordering.pickupEnabled', e.target.checked)} />
+            <span>Pickup</span>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={!!s.ordering.payAtPickup} onChange={(e) => set('ordering.payAtPickup', e.target.checked)} />
+            <span>Allow "pay at pickup" (card or cash at the counter)</span>
+          </label>
+          <label className="check" style={{ marginBottom: 12 }}>
+            <input type="checkbox" checked={!!s.ordering.deliveryEnabled} onChange={(e) => set('ordering.deliveryEnabled', e.target.checked)} />
+            <span>Delivery (needs card payments set up)</span>
+          </label>
+          <div className="toolbar">
+            <NumField label="Pickup ready after (minutes)" value={s.ordering.pickupLeadMin} onChange={(v) => set('ordering.pickupLeadMin', v)} />
+            <NumField label="Delivery lead time (minutes)" value={s.ordering.deliveryLeadMin} onChange={(v) => set('ordering.deliveryLeadMin', v)} />
+            <NumField label="Time slots every (minutes)" value={s.ordering.slotMin} onChange={(v) => set('ordering.slotMin', v)} />
+          </div>
+          <div className="toolbar">
+            <CentsField label="Delivery fee ($)" value={s.ordering.deliveryFeeCents} onChange={(v) => set('ordering.deliveryFeeCents', v)} />
+            <CentsField label="Delivery minimum order ($)" value={s.ordering.deliveryMinCents} onChange={(v) => set('ordering.deliveryMinCents', v)} />
+            <CentsField label="Free delivery over ($, 0 = never)" value={s.ordering.freeDeliveryOverCents} onChange={(v) => set('ordering.freeDeliveryOverCents', v)} />
+          </div>
+          <div className="field">
+            <label htmlFor="suburbs">Delivery suburbs — one per line: Suburb, postcode[, fee]</label>
+            <textarea
+              id="suburbs"
+              rows={5}
+              defaultValue={(s.ordering.deliverySuburbs ?? []).map((d: any) => [d.name, d.postcode, d.feeCents != null ? (d.feeCents / 100).toFixed(2) : ''].filter((x) => x !== '').join(', ')).join(NL)}
+              onBlur={(e) =>
+                set(
+                  'ordering.deliverySuburbs',
+                  e.target.value
+                    .split(/\r?\n/)
+                    .map((l) => l.split(',').map((x) => x.trim()))
+                    .filter((p) => p[0])
+                    .map(([name, postcode = '', fee]) => ({ name, postcode, ...(fee ? { feeCents: Math.round(parseFloat(fee) * 100) || 0 } : {}) })),
+                )
+              }
+            />
+            <span className="hint">A fee here replaces the standard delivery fee for that suburb.</span>
+          </div>
+          <p className="muted">Card payments switch on automatically once Stripe keys are added to the server.</p>
+        </Card>
         <Card title="Reservations">
           <label className="check" style={{ marginBottom: 12 }}>
             <input type="checkbox" checked={!!s.reservations.enabled} onChange={(e) => set('reservations.enabled', e.target.checked)} />
@@ -152,6 +201,16 @@ export function NumField({ label, value, onChange }: { label: string; value: num
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <input id={id} type="number" min={0} value={value ?? 0} onChange={(e) => onChange(Math.max(0, Math.round(+e.target.value || 0)))} />
+    </div>
+  );
+}
+
+export function CentsField({ label, value, onChange }: { label: string; value: number; onChange: (cents: number) => void }) {
+  const id = 'cents-' + label.replace(/\W+/g, '-').toLowerCase();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} type="number" min={0} step="0.01" defaultValue={((value ?? 0) / 100).toFixed(2)} onBlur={(e) => onChange(Math.max(0, Math.round((parseFloat(e.target.value) || 0) * 100)))} />
     </div>
   );
 }

@@ -132,7 +132,8 @@ export async function quote(input: CheckoutInput): Promise<Quote> {
     couponId,
     couponCode,
     scheduledFor: toUtc(input.slot.date, input.slot.min, s.timezone),
-    scheduledLabel: `${day.label} at ${fmtMin(input.slot.min)}`,
+    // Absolute wording so emails and the tracking page stay correct on later days.
+    scheduledLabel: `${new Date(input.slot.date + 'T00:00:00Z').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })} at ${fmtMin(input.slot.min)}`,
     asap,
     suburb,
   };
