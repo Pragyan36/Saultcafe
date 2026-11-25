@@ -91,9 +91,13 @@ docker run -p 4000:4000 --env-file backend/.env -v sault-uploads:/app/backend/up
 
 1. Stripe Dashboard → Developers → API keys: copy the **secret** (`sk_live_…`) and **publishable** (`pk_live_…`) keys.
 2. Developers → Webhooks → Add endpoint `https://<domain>/api/payments/stripe/webhook`, events
-   `payment_intent.succeeded` and `payment_intent.payment_failed`. Copy the signing secret (`whsec_…`).
+   `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled` and `charge.refunded`.
+   Copy the signing secret (`whsec_…`).
 3. Set the three `STRIPE_*` variables and restart. Card payment appears at checkout automatically.
 4. Test first with `sk_test_` / `pk_test_` keys and Stripe's test card `4242 4242 4242 4242`.
+   Locally: `stripe listen --forward-to localhost:4000/api/payments/stripe/webhook` prints a `whsec_…` to use as
+   `STRIPE_WEBHOOK_SECRET` while developing.
+5. Refunds can be made in admin (Orders → Refund) or in the Stripe Dashboard; Dashboard refunds sync back to the order.
 
 ## 7. Email
 

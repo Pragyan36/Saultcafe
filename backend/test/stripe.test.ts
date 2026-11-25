@@ -22,13 +22,16 @@ const { client, loggedIn } = await import('./helpers.js');
 
 let created: { amount: number; currency: string }[] = [];
 let refunds: { payment_intent: string; amount?: number }[] = [];
+let canceled: string[] = [];
 setStripeClient({
   paymentIntents: {
     create: async (p: { amount: number; currency: string }) => {
       created.push(p);
       return { id: `pi_test_${created.length}`, client_secret: `pi_test_${created.length}_secret_x` };
     },
+    cancel: async (id: string) => (canceled.push(id), { id, status: 'canceled' }),
   },
+  // cancel is on paymentIntents
   refunds: { create: async (p: { payment_intent: string; amount?: number }) => (refunds.push(p), { id: 're_1' }) },
 } as never);
 
@@ -45,6 +48,7 @@ describe('stripe card payments', () => {
   beforeEach(async () => {
     created = [];
     refunds = [];
+    canceled = [];
     await seedSettings();
     await seedHours();
     await seedMenu();
@@ -115,5 +119,29 @@ describe('stripe card payments', () => {
     const r = await m.post(`/api/admin/orders/${id}/refund`, {});
     expect(r.status).toBe(200);
     expect(refunds[0]).toMatchObject({ payment_intent: 'pi_test_1' });
+  });
+
+  it('mirrors a full refund made in the Stripe Dashboard', async () => {
+    const o = await cardOrder();
+    const paid = signed({ id: 'evt_p', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4470, currency: 'aud' } } });
+    await hook(paid.payload, paid.header);
+    const ref = signed({ id: 'evt_r', type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_1', amount_refunded: 4470 } } });
+    expect((await hook(ref.payload, ref.header)).status).toBe(200);
+    const after = await Order.findOne({ number: o.number });
+    expect(after!.status).toBe('REFUNDED');
+    expect(after!.paymentStatus).toBe('refunded');
+  });
+
+  it('expired checkouts cancel the intent; a late payment is refunded automatically', async () => {
+    const o = await cardOrder();
+    await Order.collection.updateOne({ number: o.number }, { $set: { createdAt: new Date(Date.now() - 2 * 3600_000) } });
+    const { expireUnpaidCardOrders } = await import('../src/modules/orders/cleanup.js');
+    expect(await expireUnpaidCardOrders()).toBe(1);
+    expect(canceled).toEqual(['pi_test_1']);
+    const late = signed({ id: 'evt_late', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4470, currency: 'aud' } } });
+    await hook(late.payload, late.header);
+    expect(refunds[0]).toMatchObject({ payment_intent: 'pi_test_1' });
+    expect((await Order.findOne({ number: o.number }))!.status).toBe('REFUNDED');
+    expect(await EmailOutbox.countDocuments({ kind: 'order_new_staff' })).toBe(0); // kitchen never told
   });
 });

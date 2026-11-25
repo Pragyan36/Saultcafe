@@ -1,6 +1,7 @@
 import { logger } from '../../config/logger.js';
 import { releaseCoupon } from '../offers/coupon.model.js';
 import { Order, Payment } from './order.models.js';
+import { cancelPaymentIntent } from './payments.js';
 
 /**
  * Card checkouts that were started but never paid are cancelled after `maxAgeMin`, so they don't
@@ -15,7 +16,8 @@ export async function expireUnpaidCardOrders(maxAgeMin = 60) {
     o.statusHistory.push({ status: 'CANCELLED', at: new Date(), by: 'system', note: 'Card payment not completed' });
     await o.save();
     if (o.coupon) await releaseCoupon(o.coupon);
-    await Payment.updateOne({ _id: o.payment, status: 'pending' }, { status: 'failed' });
+    const p = await Payment.findOneAndUpdate({ _id: o.payment, status: 'pending' }, { status: 'failed' });
+    if (p?.provider === 'stripe' && p.providerRef) await cancelPaymentIntent(p.providerRef);
   }
   if (stale.length) logger.info({ count: stale.length }, 'expired unpaid card checkouts');
   return stale.length;

@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { attachRealtime } from './modules/notifications/notifications.js';
 import { startOrderCleanup } from './modules/orders/cleanup.js';
+import { stripeMode } from './modules/orders/payments.js';
 
 async function main() {
   await connectDb(env.MONGODB_URI);
@@ -12,6 +13,7 @@ async function main() {
   const server = http.createServer(app);
   attachRealtime(server);
   startOrderCleanup();
+  logger.info({ stripe: stripeMode() }, 'card payments');
   server.listen(env.PORT, () => logger.info(`API listening on http://localhost:${env.PORT}`));
 
   const shutdown = async (signal: string) => {
