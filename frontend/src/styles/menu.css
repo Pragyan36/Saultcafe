@@ -17,7 +17,7 @@
 .pg-menu{scroll-behavior:smooth;scroll-padding-top:150px}
 @media (prefers-reduced-motion:reduce){.pg-menu{scroll-behavior:auto}}
 .pg-menu{padding-bottom:env(safe-area-inset-bottom,0px)}
-.pg-menu{margin:0;background:var(--soft);color:var(--ink);font-family:var(--head);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.pg-menu{margin:0;background:var(--soft);color:var(--ink);font-family:var(--head);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
 .pg-menu h1,.pg-menu h2,.pg-menu h3,.pg-menu h4,.pg-menu p{margin:0}
 .pg-menu h1,.pg-menu h2{text-wrap:balance}
 .pg-menu a{color:inherit}

@@ -1,0 +1,27 @@
+/* New public pages (about, gallery, contact, legal, reservations…) built from the home page's
+   design language: same tokens, bands, .sec spacing, .h2, .script, .btn. Scoped under .pg-home. */
+.pg-home .page-hero{background:var(--dark);color:var(--white)}
+.pg-home .page-hero .inner{padding-block:clamp(40px,6vw,72px)}
+.pg-home .page-hero h1{font-weight:900;font-stretch:104%;text-transform:uppercase;letter-spacing:-.015em;line-height:.98;font-size:clamp(2.2rem,5vw,4rem);margin-top:6px}
+.pg-home .page-hero p{color:rgba(255,255,255,.78);margin-top:14px;max-width:60ch}
+.pg-home .prose{max-width:68ch;display:grid;gap:16px;color:var(--ink-2);font-size:1.05rem}
+.pg-home .prose h2{color:var(--ink);font-weight:850;text-transform:uppercase;font-size:1.2rem;margin-top:12px}
+.pg-home .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:start}
+.pg-home .gallery{columns:3 260px;column-gap:16px}
+.pg-home .gallery figure{break-inside:avoid;margin:0 0 16px;border-radius:16px;overflow:hidden;background:var(--soft)}
+.pg-home .gallery img,.pg-home .gallery video{display:block;width:100%;height:auto}
+.pg-home .gallery figcaption{padding:10px 14px;font-size:.9rem;color:var(--ink-2)}
+.pg-home .form{display:grid;gap:14px}
+.pg-home .form .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pg-home .fld{display:grid;gap:6px}
+.pg-home .fld label{font-weight:700;font-size:.9rem}
+.pg-home .fld input,.pg-home .fld textarea,.pg-home .fld select{font:inherit;font-size:1rem;padding:12px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);min-height:48px}
+.pg-home .fld input:focus,.pg-home .fld textarea:focus,.pg-home .fld select:focus{outline:none;border-color:var(--red)}
+.pg-home .fld .err{color:var(--red-deep);font-size:.85rem;font-weight:600}
+.pg-home .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.pg-home .ok-box{background:#E3F4EA;color:#1F8A50;border-radius:12px;padding:18px;font-weight:600}
+.pg-home .err-box{background:#FDE7EA;color:var(--red-deep);border-radius:12px;padding:14px;font-weight:600}
+.pg-home .map{border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:340px}
+.pg-home .map iframe{border:0;width:100%;height:100%;min-height:340px;display:block}
+.pg-home .socials{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media (max-width:960px){.pg-home .split{grid-template-columns:minmax(0,1fr)} .pg-home .form .row{grid-template-columns:minmax(0,1fr)}}

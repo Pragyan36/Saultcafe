@@ -17,3 +17,7 @@ html{scroll-behavior:smooth}
 body{margin:0}
 html:has(.pg-menu){scroll-padding-top:150px}
 html:has(.pg-home){scroll-padding-top:90px}
+body.intro-running{overflow:hidden}
+/* From the original page shell: hidden always wins over component display rules. */
+[hidden]:not([hidden=until-found i]){display:none!important}
+img{max-width:100%}

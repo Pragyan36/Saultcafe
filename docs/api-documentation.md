@@ -31,10 +31,10 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | GET | `/hours` (weekly + upcoming special days + open-now) | P6 |
 | GET | `/menu` (active categories, items incl. sold-out flag, option groups) | ✅ P4 |
 | GET | `/menu/items/:slug` | ✅ P4 |
-| GET | `/content/:key`, `/hero`, `/gallery` | P5 |
+| GET | `/content/:key` (home, about, contact, privacy, terms), `/hero`, `/gallery` | ✅ P5 |
 | GET | `/promotions` | P8 |
 | GET | `/reviews` (approved) · POST `/reviews` | P8 |
-| POST | `/contact` | P5 |
+| POST | `/contact` (honeypot field `website`, rate limited) | ✅ P5 |
 
 ## Orders
 | Method | Path | Status |
@@ -61,10 +61,11 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | categories | `/menu/categories` CRUD, PATCH `/menu/categories/reorder` | `menu.*` | ✅ P4 |
 | items | `/menu/items` CRUD (+ `?category&q&available`), PATCH `/menu/items/reorder`; availability = PATCH `{isAvailable}` | `menu.*` | ✅ P4 |
 | option groups | `/menu/option-groups` GET/POST/PUT/DELETE | `menu.*` | ✅ P4 |
-| uploads | POST `/uploads` | `media.write` | P5 |
-| hero | CRUD `/hero`, POST `/hero/:id/activate` | `content.write` | P5 |
-| content | GET/PUT `/content/:key` | `content.*` | P5 |
-| gallery | CRUD `/gallery` | `content.*` | P5 |
+| uploads | POST `/uploads` | `media.write` | ✅ P5 |
+| hero | CRUD `/hero`, POST `/hero/:id/activate` | `content.write` | ✅ P5 |
+| content | GET/PUT `/content/:key` | `content.*` | ✅ P5 |
+| gallery | CRUD `/gallery` | `content.*` | ✅ P5 |
+| messages | GET `/messages`, PATCH `/messages/:id` {status} | `customers.*` | ✅ P5 |
 | hours | GET/PUT `/hours`, CRUD `/special-hours` | `settings.write` | P6 |
 | reservations | list, PATCH status/edit | `reservations.*` | P6 |
 | orders | list, GET, PATCH `/orders/:id/status`, POST refund | `orders.*` | P7 |
@@ -79,3 +80,10 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 `modules/menu/pricing.ts → priceLines()` is the only place item prices are calculated. Input lines carry
 `itemId`, `variationId?`, `choiceIds[]`, `qty`. It loads prices from MongoDB, checks availability, category
 visibility, option min/max and that every choice belongs to the item, and returns snapshot lines in cents.
+
+## Uploads (Phase 5)
+`POST /api/admin/uploads` multipart field `file` (+ optional `alt`). Type is detected from the file's bytes,
+not its name or browser MIME. Allowed: JPEG, PNG, WebP, AVIF (re-encoded to WebP, EXIF stripped, max 2400px,
+8 MB) and MP4, WebM, MOV (60 MB). Stored on Cloudinary when `CLOUDINARY_*` is set, else in `backend/uploads/`
+served at `/uploads/<random>.<ext>` with `nosniff` and a sandbox CSP. Assets still referenced by the menu,
+hero, content or gallery cannot be deleted; protected originals (hero video, poster, quality photo) never.

@@ -27,6 +27,7 @@ export function SiteLayout({
   footMark,
   navExtra,
   topbarHours,
+  footerExtra,
   children,
 }: {
   page: 'home' | 'menu';
@@ -34,6 +35,7 @@ export function SiteLayout({
   footMark?: ReactNode;
   navExtra?: ReactNode;
   topbarHours?: string;
+  footerExtra?: ReactNode;
   children: ReactNode;
 }) {
   const { data: s } = useSettings();
@@ -41,6 +43,19 @@ export function SiteLayout({
   const [scrolled, setScrolled] = useState(false);
   const loc = useLocation();
   useEffect(() => setDrawer(false), [loc.pathname, loc.hash]);
+  // In-page anchors such as /#visit: scroll once the section has rendered.
+  useEffect(() => {
+    if (!loc.hash) return;
+    let tries = 0;
+    const t = setInterval(() => {
+      const el = document.getElementById(decodeURIComponent(loc.hash.slice(1)));
+      if (el || ++tries > 30) {
+        clearInterval(t);
+        el?.scrollIntoView();
+      }
+    }, 100);
+    return () => clearInterval(t);
+  }, [loc.pathname, loc.hash]);
   useEffect(() => {
     const on = () => setScrolled(scrollY > 40);
     addEventListener('scroll', on, { passive: true });
@@ -118,6 +133,9 @@ export function SiteLayout({
               {n.label}
             </Link>
           ))}
+          <Link to="/about">About</Link>
+          <Link to="/gallery">Gallery</Link>
+          <Link to="/contact">Contact</Link>
           <Link className="btn btn-red" to="/menu">
             Order online
           </Link>
@@ -140,6 +158,9 @@ export function SiteLayout({
                 <li><Link to="/menu">Menu &amp; order</Link></li>
                 <li><Link to="/#specials">Specials</Link></li>
                 <li><Link to="/#visit">Visit</Link></li>
+                <li><Link to="/about">About</Link></li>
+                <li><Link to="/gallery">Gallery</Link></li>
+                <li><Link to="/contact">Contact</Link></li>
               </ul>
             </div>
             <div>
@@ -155,6 +176,7 @@ export function SiteLayout({
                     </a>
                   </li>
                 ))}
+                {footerExtra}
               </ul>
             </div>
           </div>

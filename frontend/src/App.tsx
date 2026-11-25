@@ -6,17 +6,25 @@ import { DashboardPage } from './admin/DashboardPage';
 import { RolesPage } from './admin/RolesPage';
 import { StaffPage } from './admin/StaffPage';
 import { AdminLayout } from './layouts/AdminLayout';
+import { SettingsPage } from './admin/SettingsPage';
+import { GalleryAdminPage, HeroPage, HomeContentPage, MessagesPage, PagesContentPage } from './admin/WebsitePages';
 import { CategoriesPage } from './admin/CategoriesPage';
 import { MenuItemsPage } from './admin/MenuItemsPage';
 import { OptionGroupsPage } from './admin/OptionGroupsPage';
+import { HomePage } from './pages/HomePage';
+import { AboutPage, ContactPage, GalleryPage, LegalPage } from './pages/InfoPages';
 import { MenuPage } from './pages/MenuPage';
 import { ProductPage } from './pages/ProductPage';
 
 export function App() {
   return (
     <Routes>
-      {/* Home page is ported in Phase 5; until then / shows the menu. */}
-      <Route path="/" element={<Navigate to="/menu" replace />} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/gallery" element={<GalleryPage />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+      <Route path="/terms" element={<LegalPage kind="terms" />} />
       <Route path="/menu" element={<MenuPage />} />
       <Route path="/menu/:slug" element={<ProductPage />} />
 
@@ -32,6 +40,12 @@ export function App() {
         <Route path="menu" element={<MenuItemsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="options" element={<OptionGroupsPage />} />
+        <Route path="homepage" element={<HomeContentPage />} />
+        <Route path="hero" element={<HeroPage />} />
+        <Route path="gallery" element={<GalleryAdminPage />} />
+        <Route path="pages" element={<PagesContentPage />} />
+        <Route path="messages" element={<MessagesPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>

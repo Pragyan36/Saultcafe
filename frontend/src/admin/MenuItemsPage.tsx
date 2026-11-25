@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { MediaPicker } from '../components/admin/MediaPicker';
 import { MoneyInput } from '../components/admin/MoneyInput';
 import { Dialog, FormError, PageHead } from '../components/admin/ui';
 import { useAuth } from '../hooks/useAuth';
@@ -188,6 +189,7 @@ function ItemDialog({
     isSpecial: item?.isSpecial ?? false,
     variations: (item?.variations ?? []).map(({ _id, name, priceCents, isDefault, isAvailable }) => ({ _id, name, priceCents, isDefault, isAvailable })) as AdminVariation[],
     optionGroups: item?.optionGroups.map(String) ?? [],
+    image: (item?.image && typeof item.image === 'object' ? item.image._id : (item?.image as string | null | undefined)) ?? null,
   }));
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   const save = useMutation({
@@ -236,6 +238,7 @@ function ItemDialog({
             ))}
           </select>
         </div>
+        <MediaPicker label="Photo" value={f.image} onChange={(id) => set('image', id)} />
         <MoneyInput label="Price" cents={f.priceCents} onChange={(c) => set('priceCents', c)} error={fe?.priceCents} />
         <div className="field">
           <label htmlFor="it-badges">Badges</label>

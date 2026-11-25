@@ -16,7 +16,7 @@
 .pg-home *,.pg-home *::before,.pg-home *::after{box-sizing:border-box}
 .pg-home{scroll-behavior:smooth;scroll-padding-top:90px}
 @media (prefers-reduced-motion:reduce){.pg-home{scroll-behavior:auto}}
-.pg-home{margin:0;background:var(--white);color:var(--ink);font-family:var(--head);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.pg-home{margin:0;background:var(--white);color:var(--ink);font-family:var(--head);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
 .pg-home.intro-running{overflow:hidden}
 .pg-home h1,.pg-home h2,.pg-home h3,.pg-home h4{margin:0;text-wrap:balance}
 .pg-home p{margin:0}

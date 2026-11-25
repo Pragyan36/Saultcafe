@@ -20,7 +20,14 @@ for (const j of jobs) {
     if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
     rule.selectors = rule.selectors.map((s) => {
       const t = s.trim();
-      if (ROOTISH.test(t)) return j.scope;
+      if (ROOTISH.test(t)) {
+        // On a wrapper div, overflow-x:hidden creates a scroll container and breaks position:sticky
+        // (nav, category bar, order panel). clip gives the same visual result without that.
+        rule.walkDecls('overflow-x', (d) => {
+          if (d.value === 'hidden') d.value = 'clip';
+        });
+        return j.scope;
+      }
       if (/^(html|body)[\s.:[]/.test(t)) return t.replace(/^(html|body)/, j.scope);
       if (t.startsWith('.js ')) return `.js ${j.scope} ${t.slice(4)}`;
       return `${j.scope} ${t}`;

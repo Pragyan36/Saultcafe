@@ -21,3 +21,19 @@ export function useItemIndex() {
   m.data?.categories.forEach((c) => c.items.forEach((i) => index.set(i.id, i)));
   return { index, ready: m.isSuccess };
 }
+
+export interface HeroData { type: 'video' | 'image'; url: string; posterUrl: string | null }
+export const useHero = () => useQuery({ queryKey: ['public', 'hero'], queryFn: () => api.get<HeroData>('/api/public/hero'), staleTime: 5 * 60_000 });
+
+export const useContent = <T,>(key: string) =>
+  useQuery({ queryKey: ['public', 'content', key], queryFn: () => api.get<T>(`/api/public/content/${key}`), staleTime: 5 * 60_000, retry: false });
+
+export interface GalleryPhoto { id: string; url: string; kind: 'image' | 'video'; width?: number; height?: number; caption: string; alt: string }
+export const useGallery = () => useQuery({ queryKey: ['public', 'gallery'], queryFn: () => api.get<GalleryPhoto[]>('/api/public/gallery') });
+
+/** Keyless Google Maps embed for the address, unless the owner pasted their own embed link. */
+export const mapsEmbed = (s: SiteSettings) =>
+  s.mapsEmbedUrl ||
+  `https://www.google.com/maps?q=${encodeURIComponent([s.name, s.address.line1, s.address.suburb, s.address.state, s.address.postcode].filter(Boolean).join(', '))}&output=embed`;
+export const mapsDirections = (s: SiteSettings) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([s.address.line1, s.address.suburb, s.address.state, s.address.postcode].join(' '))}`;
