@@ -11,3 +11,17 @@ Full guide is written in Phase 10. Planned shape:
 - **Media:** Cloudinary when configured; otherwise a persistent disk for `backend/uploads/`.
 - **Stripe:** webhook endpoint `https://<api>/api/payments/stripe/webhook`.
 - HTTPS required (cookies are `Secure` in production).
+
+## Local development (Phase 2)
+
+```powershell
+cd backend
+npm install
+npm run dev:memory   # no Atlas needed: in-memory MongoDB, seeded, prints a temporary owner login
+# or, with MONGODB_URI etc. in backend/.env:
+npm run seed
+npm run dev
+npm test             # vitest + in-memory MongoDB
+npm run typecheck
+```
+`backend/.env` was created from `.env.example` with a random `JWT_ACCESS_SECRET`. It is git-ignored.

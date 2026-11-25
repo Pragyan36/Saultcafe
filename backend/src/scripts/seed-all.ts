@@ -1,0 +1,10 @@
+import { env } from '../config/env.js';
+import { logger } from '../config/logger.js';
+import { seedOwner, seedPermissionsAndRoles } from '../modules/users/seed.js';
+
+/** Idempotent seed of everything the app needs. Each phase adds its own step here. */
+export async function seedAll() {
+  await seedPermissionsAndRoles();
+  const owner = await seedOwner(env.SEED_OWNER_EMAIL, env.SEED_OWNER_PASSWORD, env.SEED_OWNER_NAME);
+  logger.info(owner, 'seed: owner account');
+}

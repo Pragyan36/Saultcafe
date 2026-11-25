@@ -9,20 +9,20 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 ## Health
 | Method | Path | Auth | Status |
 |---|---|---|---|
-| GET | `/api/health` | – | planned (P2) |
+| GET | `/api/health` | – | ✅ P2 |
 
 ## Auth (`/api/auth`)
 | Method | Path | Notes | Status |
 |---|---|---|---|
-| GET | `/csrf` | sets/returns CSRF token | P2 |
-| POST | `/login` | `{email,password,remember?}` → sets cookies, returns user + permissions | P2 |
-| POST | `/refresh` | rotates refresh token | P2 |
-| POST | `/logout` | revoke current | P2 |
-| POST | `/logout-all` | revoke all sessions | P2 |
-| GET | `/me` | current user + permissions | P2 |
-| POST | `/password/forgot` | `{email}` always 204 | P2 |
-| POST | `/password/reset` | `{token,password}` | P2 |
-| POST | `/password/change` | `{currentPassword,newPassword}` | P2 |
+| GET | `/csrf` | sets/returns CSRF token | ✅ P2 |
+| POST | `/login` | `{email,password,remember?}` → sets cookies, returns user + permissions | ✅ P2 |
+| POST | `/refresh` | rotates refresh token | ✅ P2 |
+| POST | `/logout` | revoke current | ✅ P2 |
+| POST | `/logout-all` | revoke all sessions | ✅ P2 |
+| GET | `/me` | current user + permissions | ✅ P2 |
+| POST | `/password/forgot` | `{email}` always 204 | ✅ P2 |
+| POST | `/password/reset` | `{token,password}` | ✅ P2 |
+| POST | `/password/change` | `{currentPassword,newPassword}` | ✅ P2 |
 
 ## Public site (`/api/public`)
 | Method | Path | Status |
