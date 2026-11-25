@@ -9,6 +9,8 @@ interface Dashboard {
   generatedAt: string;
   widgets: {
     staff?: { active: number };
+    menu?: { items: number; soldOut: { id: string; name: string }[] };
+    reservations?: { enabled: boolean; today: number; covers: number; pending: number; next: { code: string; name: string; time: string; partySize: number; status: string }[] };
     recentActivity?: AuditEntry[];
     [k: string]: unknown;
   };
@@ -23,6 +25,24 @@ export function DashboardPage() {
       <PageHead eyebrow={`Hello, ${me?.name.split(' ')[0] ?? ''}`} title="Dashboard" />
       {q.isError && <div className="form-error">Could not load the dashboard.</div>}
       <div className="grid-stats">
+        {w?.reservations && (
+          <Link to="/admin/reservations" className="card stat" style={{ textDecoration: 'none' }}>
+            <b>{w.reservations.today}</b>
+            <span>Bookings today · {w.reservations.covers} guests</span>
+          </Link>
+        )}
+        {w?.reservations && w.reservations.pending > 0 && (
+          <Link to="/admin/reservations" className="card stat" style={{ textDecoration: 'none' }}>
+            <b>{w.reservations.pending}</b>
+            <span>Bookings waiting for approval</span>
+          </Link>
+        )}
+        {w?.menu && (
+          <Link to="/admin/menu" className="card stat" style={{ textDecoration: 'none' }}>
+            <b>{w.menu.soldOut.length}</b>
+            <span>Dishes sold out{w.menu.soldOut.length ? `: ${w.menu.soldOut.slice(0, 3).map((x) => x.name).join(', ')}` : ''}</span>
+          </Link>
+        )}
         {w?.staff && (
           <div className="card stat">
             <b>{w.staff.active}</b>
@@ -55,7 +75,7 @@ export function DashboardPage() {
           )}
         </section>
       )}
-      {q.isSuccess && !w?.staff && !w?.recentActivity && (
+      {q.isSuccess && w && Object.keys(w).length === 0 && (
         <div className="card empty-state">Sales, orders and reservations will appear here as those sections go live.</div>
       )}
     </>

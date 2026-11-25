@@ -28,7 +28,7 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | Method | Path | Status |
 |---|---|---|
 | GET | `/settings` (public subset) | ✅ P4 |
-| GET | `/hours` (weekly + upcoming special days + open-now) | P6 |
+| GET | `/hours` (weekly, special days for 60 days, server-computed open status in restaurant TZ) | ✅ P6 |
 | GET | `/menu` (active categories, items incl. sold-out flag, option groups) | ✅ P4 |
 | GET | `/menu/items/:slug` | ✅ P4 |
 | GET | `/content/:key` (home, about, contact, privacy, terms), `/hero`, `/gallery` | ✅ P5 |
@@ -47,9 +47,9 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 ## Reservations
 | Method | Path | Status |
 |---|---|---|
-| GET | `/api/reservations/availability?date=&party=` | P6 |
-| POST | `/api/reservations` | P6 |
-| GET/POST | `/api/reservations/:code?t=` · `/:code/cancel` | P6 |
+| GET | `/api/reservations/availability?date=&party=` | ✅ P6 |
+| POST | `/api/reservations` → `{code, token, status…}` | ✅ P6 |
+| GET/POST | `/api/reservations/:code?t=` · POST `/:code/cancel {t}` | ✅ P6 |
 
 ## Admin (`/api/admin`, all require auth + permission)
 | Resource | Endpoints | Permission | Status |
@@ -66,8 +66,8 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 | content | GET/PUT `/content/:key` | `content.*` | ✅ P5 |
 | gallery | CRUD `/gallery` | `content.*` | ✅ P5 |
 | messages | GET `/messages`, PATCH `/messages/:id` {status} | `customers.*` | ✅ P5 |
-| hours | GET/PUT `/hours`, CRUD `/special-hours` | `settings.write` | P6 |
-| reservations | list, PATCH status/edit | `reservations.*` | P6 |
+| hours | GET `/hours`, PUT `/hours/weekly` (7 days), POST/PATCH/DELETE `/hours/special` | `settings.*` | ✅ P6 |
+| reservations | GET `/reservations?date|from&status&q`, GET `/reservations/availability`, POST (phone booking), PATCH `/:id/status`, PATCH `/:id` | `reservations.*` | ✅ P6 |
 | orders | list, GET, PATCH `/orders/:id/status`, POST refund | `orders.*` | P7 |
 | customers | list, GET, PATCH | `customers.*` | P8 |
 | coupons, promotions | CRUD | `offers.*` | P8 |
@@ -87,3 +87,12 @@ not its name or browser MIME. Allowed: JPEG, PNG, WebP, AVIF (re-encoded to WebP
 8 MB) and MP4, WebM, MOV (60 MB). Stored on Cloudinary when `CLOUDINARY_*` is set, else in `backend/uploads/`
 served at `/uploads/<random>.<ext>` with `nosniff` and a sandbox CSP. Assets still referenced by the menu,
 hero, content or gallery cannot be deleted; protected originals (hero video, poster, quality photo) never.
+
+## Reservations rules (Phase 6)
+- Off until the owner sets capacity and ticks "Take bookings" (Settings → Reservations).
+- Slots every `slotMin` inside open periods (special days override weekly); last seating ends by closing time.
+- Capacity = guests seated at once: a slot is offered only if overlapping active bookings + party ≤ `capacityPerSlot`.
+- Duplicate prevention: one active booking per phone per day (409), plus a unique DB index on phone+date+time.
+- Races for the last seats: optimistic re-count after insert; the later booking is withdrawn with a 409.
+- Status flow: PENDING → CONFIRMED/REJECTED/CANCELLED; CONFIRMED → SEATED/NO_SHOW/CANCELLED/COMPLETED; SEATED → COMPLETED.
+- Customers manage bookings via `/reservation/<code>?t=<token>` (token stored hashed).

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/site/Sprite';
 import { CartPanel } from '../components/site/CartPanel';
 import { MenuCard } from '../components/site/MenuCard';
-import { useItemIndex, useMenu, useSettings } from '../hooks/usePublic';
+import { useHours, useItemIndex, useMenu, useSettings } from '../hooks/usePublic';
+import { fmtMin } from '../utils/hours';
 import { SiteLayout, telHref } from '../layouts/SiteLayout';
 import { useCart } from '../stores/cart';
 import { money } from '../utils/money';
@@ -13,6 +14,8 @@ export function MenuPage() {
   const menu = useMenu();
   const { data: s } = useSettings();
   const lines = useCart();
+  const { data: hours } = useHours();
+  const st = hours?.status;
   const { index } = useItemIndex();
   const [sheet, setSheet] = useState(false);
   const [active, setActive] = useState<string>('');
@@ -84,6 +87,12 @@ export function MenuPage() {
             </p>
           </div>
           <div className="pick">
+            {st && (
+              <span className={`chip${st.open ? '' : ' closed'}`} id="openChip">
+                <span className="dot" />
+                <span>{st.open && st.closesAt !== undefined ? `Open now · until ${fmtMin(st.closesAt)}` : 'Closed now · order ahead for later'}</span>
+              </span>
+            )}
             <span className="chip">
               <Icon id="i-bag" />
               {modeLabel}

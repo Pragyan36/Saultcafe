@@ -111,6 +111,28 @@ function SettingsInner() {
           />
           <SField label="Other ordering link (shown while online ordering is off)" value={s.externalOrderingUrl} onChange={(v) => set('externalOrderingUrl', v)} err={fe.externalOrderingUrl} />
         </Card>
+        <Card title="Reservations">
+          <label className="check" style={{ marginBottom: 12 }}>
+            <input type="checkbox" checked={!!s.reservations.enabled} onChange={(e) => set('reservations.enabled', e.target.checked)} />
+            <span>Take bookings on the website</span>
+          </label>
+          <div className="toolbar">
+            <NumField label="Seats available at any one time" value={s.reservations.capacityPerSlot} onChange={(v) => set('reservations.capacityPerSlot', v)} />
+            <NumField label="Largest group bookable online" value={s.reservations.maxPartySize} onChange={(v) => set('reservations.maxPartySize', v)} />
+          </div>
+          <div className="toolbar">
+            <NumField label="Table time (minutes)" value={s.reservations.durationMin} onChange={(v) => set('reservations.durationMin', v)} />
+            <NumField label="Booking slots every (minutes)" value={s.reservations.slotMin} onChange={(v) => set('reservations.slotMin', v)} />
+          </div>
+          <div className="toolbar">
+            <NumField label="Minimum notice (minutes)" value={s.reservations.leadMin} onChange={(v) => set('reservations.leadMin', v)} />
+            <NumField label="Book up to (days ahead)" value={s.reservations.maxDaysAhead} onChange={(v) => set('reservations.maxDaysAhead', v)} />
+          </div>
+          <label className="check">
+            <input type="checkbox" checked={!!s.reservations.autoConfirm} onChange={(e) => set('reservations.autoConfirm', e.target.checked)} />
+            <span>Confirm bookings automatically (otherwise staff approve each one)</span>
+          </label>
+        </Card>
       </fieldset>
       {w && (
         <div className="row-btns" style={{ position: 'sticky', bottom: 0, background: 'var(--soft)', padding: '12px 0' }}>
@@ -121,5 +143,15 @@ function SettingsInner() {
         </div>
       )}
     </>
+  );
+}
+
+export function NumField({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  const id = 'num-' + label.replace(/\W+/g, '-').toLowerCase();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} type="number" min={0} value={value ?? 0} onChange={(e) => onChange(Math.max(0, Math.round(+e.target.value || 0)))} />
+    </div>
   );
 }

@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { startIntro, type IntroHandles } from '../components/site/logoIntro';
 import { Icon } from '../components/site/Sprite';
 import { look } from '../components/site/MenuCard';
-import { mapsDirections, mapsEmbed, useContent, useHero, useMenu, useSettings } from '../hooks/usePublic';
+import { mapsDirections, useContent, useHero, useHours, useMenu, useSettings } from '../hooks/usePublic';
+import { DAY_NAMES, fmtPeriods, statusSub } from '../utils/hours';
 import { addressLine, SiteLayout, telHref } from '../layouts/SiteLayout';
 import type { HomeContent } from '../types/content';
 import type { PublicItem } from '../types/public';
@@ -16,6 +17,8 @@ export function HomePage() {
   const { data: c } = useContent<HomeContent>('home');
   const { data: hero } = useHero();
   const menu = useMenu();
+  const { data: hours } = useHours();
+  const st = hours?.status;
   const root = useRef<HTMLDivElement>(null);
   const intro = useRef<IntroHandles | null>(null);
   const vid = useRef<HTMLVideoElement>(null);
@@ -92,6 +95,14 @@ export function HomePage() {
                     View menu
                   </Link>
                 </div>
+                {st && (
+                  <div className={`status reveal${st.open ? '' : ' closed'}`} id="status">
+                    <span className="dot" />
+                    <span>
+                      <b id="statusText">{st.open ? 'Open now' : 'Closed now'}</b> <span id="statusSub">{statusSub(st)}</span>
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="hero-visual reveal" aria-hidden="true">
                 <div className="ring" />
@@ -314,15 +325,42 @@ export function HomePage() {
                     </a>
                   </div>
                 </div>
-                <div className="hours" style={{ padding: 0, overflow: 'hidden' }}>
-                  <iframe
-                    title={`Map of ${addressLine(s)}`}
-                    src={mapsEmbed(s)}
-                    style={{ border: 0, width: '100%', height: '100%', minHeight: 360, display: 'block' }}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
+                {hours && st && (
+                  <div className="hours">
+                    <h3>
+                      Opening hours{' '}
+                      <span className={`status${st.open ? '' : ' closed'}`} id="status2">
+                        <span className="dot" />
+                        <b id="status2Text">{st.open ? 'Open now' : 'Closed now'}</b>
+                      </span>
+                    </h3>
+                    <table aria-label="Opening hours">
+                      <tbody id="hoursBody">
+                        {[2, 3, 4, 5, 6, 0, 1].map((d) => {
+                          const w = hours.weekly.find((x) => x.day === d)!;
+                          const today = d === st.now.day;
+                          const shut = w.closed || !w.periods.length;
+                          return (
+                            <tr key={d} className={`${today ? 'today' : ''} ${shut ? 'shut' : ''}`}>
+                              <td>
+                                {DAY_NAMES[d]}
+                                {today ? ' · Today' : ''}
+                              </td>
+                              <td>{shut ? 'Closed' : fmtPeriods(w.periods)}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    {hours.specials.slice(0, 4).map((x) => (
+                      <p className="note" key={x.date}>
+                        {new Date(x.date + 'T00:00:00Z').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}
+                        {x.label ? ` (${x.label})` : ''}: {x.closed ? 'Closed' : fmtPeriods(x.periods)}
+                      </p>
+                    ))}
+                    {c?.visit.hoursNote && <p className="note">{c.visit.hoursNote}</p>}
+                  </div>
+                )}
               </div>
             </section>
           )}

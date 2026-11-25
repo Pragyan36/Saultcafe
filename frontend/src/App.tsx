@@ -14,6 +14,8 @@ import { OptionGroupsPage } from './admin/OptionGroupsPage';
 import { HomePage } from './pages/HomePage';
 import { AboutPage, ContactPage, GalleryPage, LegalPage } from './pages/InfoPages';
 import { MenuPage } from './pages/MenuPage';
+import { ReservationPage, ReservePage } from './pages/ReservePages';
+import { HoursPage, ReservationsPage } from './admin/HoursReservationsPages';
 import { ProductPage } from './pages/ProductPage';
 
 export function App() {
@@ -23,6 +25,8 @@ export function App() {
       <Route path="/about" element={<AboutPage />} />
       <Route path="/gallery" element={<GalleryPage />} />
       <Route path="/contact" element={<ContactPage />} />
+      <Route path="/reserve" element={<ReservePage />} />
+      <Route path="/reservation/:code" element={<ReservationPage />} />
       <Route path="/privacy" element={<LegalPage kind="privacy" />} />
       <Route path="/terms" element={<LegalPage kind="terms" />} />
       <Route path="/menu" element={<MenuPage />} />
@@ -46,6 +50,8 @@ export function App() {
         <Route path="pages" element={<PagesContentPage />} />
         <Route path="messages" element={<MessagesPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="hours" element={<HoursPage />} />
+        <Route path="reservations" element={<ReservationsPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>

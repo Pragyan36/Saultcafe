@@ -1,3 +1,4 @@
+import type { HoursData } from '../utils/hours';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
 import type { PublicItem, PublicMenu, SiteSettings } from '../types/public';
@@ -37,3 +38,7 @@ export const mapsEmbed = (s: SiteSettings) =>
   `https://www.google.com/maps?q=${encodeURIComponent([s.name, s.address.line1, s.address.suburb, s.address.state, s.address.postcode].filter(Boolean).join(', '))}&output=embed`;
 export const mapsDirections = (s: SiteSettings) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([s.address.line1, s.address.suburb, s.address.state, s.address.postcode].join(' '))}`;
+
+/** Open/closed is computed by the server in the restaurant's time zone; refreshed every minute like the original. */
+export const useHours = () =>
+  useQuery({ queryKey: ['public', 'hours'], queryFn: () => api.get<HoursData>('/api/public/hours'), refetchInterval: 60_000, staleTime: 30_000 });

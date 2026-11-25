@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { Icon, Sprite } from '../components/site/Sprite';
-import { useSettings } from '../hooks/usePublic';
+import { useHours, useSettings } from '../hooks/usePublic';
+import { weekSummary } from '../utils/hours';
 import type { SiteSettings } from '../types/public';
 
 export const addressLine = (s?: SiteSettings) =>
@@ -39,10 +40,16 @@ export function SiteLayout({
   children: ReactNode;
 }) {
   const { data: s } = useSettings();
+  const { data: hours } = useHours();
+  const hoursText = topbarHours ?? (hours ? weekSummary(hours.weekly) : '');
   const [drawer, setDrawer] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const loc = useLocation();
   useEffect(() => setDrawer(false), [loc.pathname, loc.hash]);
+  // New page without an anchor: start at the top.
+  useEffect(() => {
+    if (!loc.hash) scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   // In-page anchors such as /#visit: scroll once the section has rendered.
   useEffect(() => {
     if (!loc.hash) return;
@@ -76,10 +83,10 @@ export function SiteLayout({
                 {addr}
               </span>
             )}
-            {topbarHours && (
+            {hoursText && (
               <span className="hide-sm">
                 <Icon id="i-clock" />
-                {topbarHours}
+                {hoursText}
               </span>
             )}
           </div>
@@ -133,6 +140,7 @@ export function SiteLayout({
               {n.label}
             </Link>
           ))}
+          {s?.reservations.enabled && <Link to="/reserve">Book a table</Link>}
           <Link to="/about">About</Link>
           <Link to="/gallery">Gallery</Link>
           <Link to="/contact">Contact</Link>
@@ -158,6 +166,7 @@ export function SiteLayout({
                 <li><Link to="/menu">Menu &amp; order</Link></li>
                 <li><Link to="/#specials">Specials</Link></li>
                 <li><Link to="/#visit">Visit</Link></li>
+                {s?.reservations.enabled && <li><Link to="/reserve">Book a table</Link></li>}
                 <li><Link to="/about">About</Link></li>
                 <li><Link to="/gallery">Gallery</Link></li>
                 <li><Link to="/contact">Contact</Link></li>
