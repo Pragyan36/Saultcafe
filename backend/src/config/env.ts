@@ -34,6 +34,8 @@ const schema = z.object({
 
   STRIPE_SECRET_KEY: optional,
   STRIPE_WEBHOOK_SECRET: optional,
+  /** Publishable key (pk_…) — safe to send to browsers. */
+  STRIPE_PUBLISHABLE_KEY: optional,
 });
 
 export type Env = z.infer<typeof schema>;
@@ -54,5 +56,5 @@ export const isTest = env.NODE_ENV === 'test';
 export const features = {
   smtp: Boolean(env.SMTP_HOST && env.MAIL_FROM),
   cloudinary: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET),
-  stripe: Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET),
+  stripe: Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && env.STRIPE_PUBLISHABLE_KEY),
 };

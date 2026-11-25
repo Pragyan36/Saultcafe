@@ -12,6 +12,7 @@ import { heroAdminRouter } from './hero/hero.js';
 import { uploadsRouter } from './uploads/uploads.routes.js';
 import { hoursAdminRouter } from './opening-hours/hours.js';
 import { reservationsAdminRouter } from './reservations/reservations.js';
+import { ordersAdminRouter } from './orders/orders.js';
 import { rolesRouter } from './staff/roles.routes.js';
 import { staffRouter } from './staff/staff.routes.js';
 
@@ -39,3 +40,4 @@ adminRouter.use('/gallery', galleryAdminRouter);
 adminRouter.use('/messages', contactAdminRouter);
 adminRouter.use('/hours', hoursAdminRouter);
 adminRouter.use('/reservations', reservationsAdminRouter);
+adminRouter.use('/orders', ordersAdminRouter);
