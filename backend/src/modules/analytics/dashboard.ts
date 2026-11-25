@@ -2,6 +2,7 @@ import { Router, type Request } from 'express';
 import { permit } from '../../middleware/auth.js';
 import { ah } from '../../utils/http.js';
 import { AuditLog } from '../audit/audit.js';
+import { MenuItem } from '../menu/menu.models.js';
 import { User } from '../users/models.js';
 import type { PermissionKey } from '../users/permissions.js';
 
@@ -20,6 +21,18 @@ registerDashboardWidget({
   key: 'staff',
   permission: 'staff.read',
   load: async () => ({ active: await User.countDocuments({ isActive: true, deletedAt: null }) }),
+});
+
+registerDashboardWidget({
+  key: 'menu',
+  permission: 'menu.read',
+  load: async () => {
+    const [items, soldOut] = await Promise.all([
+      MenuItem.countDocuments({ deletedAt: null }),
+      MenuItem.find({ deletedAt: null, isAvailable: false }).select('name').sort({ name: 1 }).limit(20).lean(),
+    ]);
+    return { items, soldOut: soldOut.map((i) => ({ id: String(i._id), name: i.name })) };
+  },
 });
 
 registerDashboardWidget({

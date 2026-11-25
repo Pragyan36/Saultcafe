@@ -14,3 +14,10 @@ export function parse<S extends z.ZodType>(schema: S, input: unknown): z.output<
   }
   return r.data;
 }
+
+/** For PATCH: parse, then keep only the keys the client actually sent (zod defaults must not overwrite stored values). */
+export function parsePatch<S extends z.ZodType>(schema: S, input: unknown): Partial<z.output<S>> {
+  const parsed = parse(schema, input) as Record<string, unknown>;
+  const sent = input && typeof input === 'object' ? Object.keys(input) : [];
+  return Object.fromEntries(Object.entries(parsed).filter(([k]) => sent.includes(k))) as Partial<z.output<S>>;
+}
