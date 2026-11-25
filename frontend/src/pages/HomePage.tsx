@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { startIntro, type IntroHandles } from '../components/site/logoIntro';
 import { Icon } from '../components/site/Sprite';
-import { look } from '../components/site/MenuCard';
+import { LogoFallback } from '../components/site/MenuCard';
 import { mapsDirections, useContent, useHero, useHours, useMenu, useSettings } from '../hooks/usePublic';
 import { DAY_NAMES, fmtPeriods, statusSub } from '../utils/hours';
 import { addressLine, SiteLayout, telHref } from '../layouts/SiteLayout';
@@ -370,9 +370,7 @@ export function HomePage() {
   );
 }
 
-function PopCard({ item, cat }: { item: PublicItem; cat: string }) {
-  const [t, ic] = look(item.name, cat);
-  const POP_LOOK: Record<string, string> = { 't-egg': 't-egg', 't-pasta': 't-pasta', 't-fish': 't-fish' };
+function PopCard({ item }: { item: PublicItem; cat: string }) {
   return (
     <article className="pop">
       {item.image ? (
@@ -380,10 +378,7 @@ function PopCard({ item, cat }: { item: PublicItem; cat: string }) {
           <img src={item.image.url} alt={item.image.alt} loading="lazy" />
         </div>
       ) : (
-        <div className={`ph dummy ${POP_LOOK[t] ?? ''}`} aria-hidden="true">
-          <Icon id={ic} />
-          <span className="note">Photo coming soon</span>
-        </div>
+        <LogoFallback />
       )}
       {item.badges[0] && <span className="badge">{item.badges[0]}</span>}
       <h3>{item.name}</h3>

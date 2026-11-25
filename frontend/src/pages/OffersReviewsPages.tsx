@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { LogoFallback } from '../components/site/MenuCard';
 import { Icon } from '../components/site/Sprite';
 import { api, ApiError } from '../services/api';
 import { InfoLayout, PageHero } from './InfoPages';
@@ -33,9 +34,7 @@ export function OffersPage() {
                     <img src={p.image.url} alt={p.image.alt} loading="lazy" />
                   </div>
                 ) : (
-                  <div className="ph dummy t-pasta" aria-hidden="true">
-                    <Icon id="d-plate" />
-                  </div>
+                  <LogoFallback />
                 )}
                 {p.code && <span className="badge">Code {p.code}</span>}
                 <h3>{p.title}</h3>

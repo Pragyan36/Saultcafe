@@ -357,15 +357,15 @@ function ItemDialog({
 
 const photoOf = (i: AdminItem) => (i.image && typeof i.image === 'object' ? i.image : null);
 
-/** Dish photo, or a tidy placeholder in the site's cream tone when none has been added yet. */
+/** Dish photo, or the restaurant logo on cream when none has been added yet. */
 function DishThumb({ item }: { item: AdminItem }) {
   const img = photoOf(item);
   const box = { width: 80, height: 60, borderRadius: 8, display: 'block' } as const;
   return img ? (
     <img src={img.url} alt={img.alt || item.name} loading="lazy" style={{ ...box, objectFit: 'cover' }} />
   ) : (
-    <span style={{ ...box, background: 'var(--cream)', border: '1.5px dashed rgba(208,0,32,.35)', color: 'var(--ink-2)', fontSize: '.68rem', fontWeight: 700, display: 'grid', placeItems: 'center', textAlign: 'center', lineHeight: 1.2 }}>
-      No photo
+    <span title="No photo yet" style={{ ...box, background: 'var(--cream)', display: 'grid', placeItems: 'center' }}>
+      <img src="/media/logo-160.png" alt="No photo yet" style={{ width: 34, height: 34, borderRadius: '50%' }} />
     </span>
   );
 }

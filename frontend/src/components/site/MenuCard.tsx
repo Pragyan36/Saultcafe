@@ -27,11 +27,20 @@ export function Photo({ item, cat }: { item: PublicItem; cat: string }) {
       </div>
     );
   }
-  const [t, ic] = look(item.name, cat);
+  void cat;
+  return <LogoFallback />;
+}
+
+/** No dish photo yet: show the restaurant logo on the cream panel (same frame as a photo). */
+export function LogoFallback() {
   return (
-    <div className={`ph dummy ${t}`} aria-hidden="true">
-      <Icon id={ic} />
-      <span>Photo coming soon</span>
+    <div className="ph dummy" aria-hidden="true" style={{ background: 'var(--cream)' }}>
+      <img
+        src="/media/logo-160.png"
+        alt=""
+        loading="lazy"
+        style={{ position: 'relative', inset: 'auto', width: '38%', height: 'auto', maxWidth: 140, maxHeight: '70%', objectFit: 'contain', borderRadius: '50%' }}
+      />
     </div>
   );
 }
