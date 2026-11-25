@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx src/scripts/seed.ts",
-    "dev:memory": "tsx src/scripts/dev-memory.ts"
+    "dev:memory": "tsx src/scripts/dev-memory.ts",
+    "seed:prod": "node dist/scripts/seed.js"
   },
   "dependencies": {
     "argon2": "^0.45.2",

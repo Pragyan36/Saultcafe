@@ -14,7 +14,7 @@ SAULT Café Moonah/            (= sault-cafe/)
 │     ├─ components/          Nav, TopBar, Footer, LogoIntro, Hero, HoursTable, MenuCard, CartPanel, Icon…
 │     ├─ pages/               Home, About, Menu, Product, Checkout, OrderStatus, Reserve, Gallery,
 │     │                       Contact, Offers, Reviews, Privacy, Terms, NotFound
-│     ├─ admin/               admin pages (dashboard, menu, orders, reservations, …)
+│     ├─ admin/               admin panel (own lazy-loaded bundle: AdminApp.tsx)
 │     ├─ layouts/             SiteLayout, AdminLayout
 │     ├─ hooks/               useSettings, useOpenStatus, useCart, useAuth, useSocket
 │     ├─ services/            api client (fetch + CSRF + refresh), query keys
@@ -75,3 +75,13 @@ to see status changes live.
 
 Nothing business-specific is hard-coded in React: name, address, phone, hours, socials, hero, copy blocks,
 legal text and menu all come from the API. Brand colours stay in `tokens.css` (one file to re-theme).
+
+## As built (Phase 10)
+
+- 21 admin areas, all behind `requireAuth` + `permit(...)`; sidebar entries appear only with the matching permission.
+- Public pages: `/`, `/menu`, `/menu/:slug`, `/about`, `/gallery`, `/contact`, `/offers`, `/reviews`, `/reserve`,
+  `/reservation/:code`, `/order/:publicId`, `/orders`, `/privacy`, `/terms`.
+- Original CSS lives unchanged in `frontend/src/styles/{home,menu}.css`, generated and scoped by
+  `frontend/scripts/scope-css.mjs` (re-run with `npm run css`).
+- Customer bundle ~91 kB gzip; admin (~29 kB gzip) and secondary pages load on demand.
+- Production: `backend/dist/server.js` serves `/api`, `/socket.io`, `/uploads` and the website (`FRONTEND_DIST`).
