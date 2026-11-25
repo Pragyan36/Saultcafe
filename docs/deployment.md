@@ -25,3 +25,12 @@ npm test             # vitest + in-memory MongoDB
 npm run typecheck
 ```
 `backend/.env` was created from `.env.example` with a random `JWT_ACCESS_SECRET`. It is git-ignored.
+
+## Running the admin panel locally (Phase 3)
+
+Two terminals:
+```powershell
+cd backend;  npm run dev:memory     # API on :4000, prints a temporary owner login
+cd frontend; npm install; npm run dev   # site on http://localhost:5173, admin at /admin
+```
+Vite proxies `/api` to the API so cookies stay same-origin. The first sign-in forces a password change.

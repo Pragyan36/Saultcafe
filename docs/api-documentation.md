@@ -54,10 +54,10 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 ## Admin (`/api/admin`, all require auth + permission)
 | Resource | Endpoints | Permission | Status |
 |---|---|---|---|
-| dashboard | GET `/dashboard` | `dashboard.read` | P3 |
-| staff | CRUD `/staff` | `staff.*` | P3 |
-| roles | CRUD `/roles`, GET `/permissions` | `roles.*` | P3 |
-| audit | GET `/audit-logs` | `audit.read` | P3 |
+| dashboard | GET `/dashboard` | `dashboard.read` | ✅ P3 |
+| staff | CRUD `/staff` | `staff.*` | ✅ P3 |
+| roles | CRUD `/roles`, GET `/permissions` | `roles.*` | ✅ P3 |
+| audit | GET `/audit-logs` | `audit.read` | ✅ P3 |
 | categories | CRUD `/categories`, PATCH `/categories/reorder` | `menu.*` | P4 |
 | items | CRUD `/items`, PATCH `/items/:id/availability` | `menu.*` | P4 |
 | option groups | CRUD `/option-groups` | `menu.*` | P4 |

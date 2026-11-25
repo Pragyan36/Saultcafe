@@ -1,0 +1,13 @@
+/* Design tokens copied verbatim from original-ui/index.html + menu.html. Re-theme here only. */
+:root{
+  --red:#D00020; --red-deep:#A3001A; --dark:#151010; --dark-2:#221917; --cream:#F5EBD8; --soft:#FBF6EE;
+  --white:#FFFFFF; --ink:#1E1412; --ink-2:#6B5750; --line:rgba(30,20,18,.12); --line-d:rgba(255,255,255,.14);
+  --ok:#1F8A50; --warn-bg:#FFF4D6; --warn:#7A5200;
+  --head:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --script:"Kaushan Script","Brush Script MT",cursive;
+  --gut:max(clamp(18px,4vw,56px),env(safe-area-inset-left,0px));
+  --gutR:max(clamp(18px,4vw,56px),env(safe-area-inset-right,0px));
+  --maxw:1220px;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
