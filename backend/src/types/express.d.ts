@@ -10,6 +10,7 @@ declare global {
         roleId: string;
         roleName: string;
         permissions: Set<PermissionKey>;
+        mustChangePassword: boolean;
       };
       requestId?: string;
     }

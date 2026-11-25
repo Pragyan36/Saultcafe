@@ -1,0 +1,23 @@
+import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.js';
+import { HttpError } from '../utils/http.js';
+import { dashboardRouter } from './analytics/dashboard.js';
+import { auditRouter } from './audit/audit.routes.js';
+import { rolesRouter } from './staff/roles.routes.js';
+import { staffRouter } from './staff/staff.routes.js';
+
+/** Everything under /api/admin requires a signed-in staff user with a settled password. */
+export const adminRouter = Router();
+
+adminRouter.use(requireAuth);
+adminRouter.use((req, _res, next) => {
+  if (req.user?.mustChangePassword) {
+    return next(new HttpError(403, 'PASSWORD_CHANGE_REQUIRED', 'Please set a new password before continuing.'));
+  }
+  next();
+});
+
+adminRouter.use('/dashboard', dashboardRouter);
+adminRouter.use('/staff', staffRouter);
+adminRouter.use('/roles', rolesRouter);
+adminRouter.use('/audit-logs', auditRouter);

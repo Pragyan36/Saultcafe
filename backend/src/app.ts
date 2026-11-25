@@ -11,6 +11,7 @@ import { logger } from './config/logger.js';
 import { csrf } from './middleware/csrf.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { globalLimiter } from './middleware/rateLimit.js';
+import { adminRouter } from './modules/admin.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 
 export const WEBHOOK_PATHS = ['/api/payments/stripe/webhook'];
@@ -76,6 +77,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/admin', adminRouter);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

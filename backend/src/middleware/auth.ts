@@ -30,6 +30,7 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
       roleId: String(role._id),
       roleName: role.name,
       permissions: new Set(role.permissions.filter(isPermissionKey)),
+      mustChangePassword: Boolean(user.mustChangePassword),
     };
     next();
   } catch (e) {
