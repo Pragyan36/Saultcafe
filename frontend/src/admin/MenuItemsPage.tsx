@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MediaPicker } from '../components/admin/MediaPicker';
+import { MediaPicker, UploadButton } from '../components/admin/MediaPicker';
 import { MoneyInput } from '../components/admin/MoneyInput';
 import { Dialog, FormError, PageHead } from '../components/admin/ui';
 import { useAuth } from '../hooks/useAuth';
@@ -41,6 +41,10 @@ function ItemsInner() {
     mutationFn: (i: AdminItem) => api.patch(`/api/admin/menu/items/${i._id}`, { isAvailable: !i.isAvailable }),
     onSuccess: invalidate,
   });
+  const setPhoto = useMutation({
+    mutationFn: ({ i, image }: { i: AdminItem; image: string }) => api.patch(`/api/admin/menu/items/${i._id}`, { image }),
+    onSuccess: invalidate,
+  });
   const remove = useMutation({ mutationFn: (i: AdminItem) => api.del(`/api/admin/menu/items/${i._id}`), onSuccess: invalidate });
   const move = useMutation({
     mutationFn: async ({ i, dir }: { i: AdminItem; dir: -1 | 1 }) => {
@@ -78,11 +82,12 @@ function ItemsInner() {
         <input type="search" placeholder="Search dishes" aria-label="Search dishes" value={q} onChange={(e) => setQ(e.target.value)} />
         {category && <span className="muted">Use ↑ ↓ to set the order shown on the menu.</span>}
       </div>
-      <FormError error={avail.error ?? remove.error ?? move.error} />
+      <FormError error={avail.error ?? remove.error ?? move.error ?? setPhoto.error} />
       <div className="table-wrap">
         <table className="t">
           <thead>
             <tr>
+              <th>Photo</th>
               <th>Dish</th>
               <th>Category</th>
               <th>Price</th>
@@ -93,6 +98,14 @@ function ItemsInner() {
           <tbody>
             {rows.map((i) => (
               <tr key={i._id}>
+                <td style={{ width: 96 }}>
+                  <DishThumb item={i} />
+                  {writable && can('media.write') && (
+                    <div style={{ marginTop: 6 }}>
+                      <UploadButton accept="image/jpeg,image/png,image/webp" label={photoOf(i) ? 'Change' : 'Add photo'} onUploaded={(a) => setPhoto.mutate({ i, image: a._id })} />
+                    </div>
+                  )}
+                </td>
                 <td>
                   <b>{i.name}</b>{' '}
                   {i.isFeatured && <span className="pill">Popular</span>} {i.isSpecial && <span className="pill">Special</span>}
@@ -147,7 +160,7 @@ function ItemsInner() {
             ))}
             {items.data?.items.length === 0 && (
               <tr>
-                <td colSpan={5} className="empty-state">
+                <td colSpan={6} className="empty-state">
                   No dishes found.
                 </td>
               </tr>
@@ -348,5 +361,20 @@ function ItemDialog({
         </div>
       </form>
     </Dialog>
+  );
+}
+
+const photoOf = (i: AdminItem) => (i.image && typeof i.image === 'object' ? i.image : null);
+
+/** Dish photo, or a tidy placeholder in the site's cream tone when none has been added yet. */
+function DishThumb({ item }: { item: AdminItem }) {
+  const img = photoOf(item);
+  const box = { width: 80, height: 60, borderRadius: 8, display: 'block' } as const;
+  return img ? (
+    <img src={img.url} alt={img.alt || item.name} loading="lazy" style={{ ...box, objectFit: 'cover' }} />
+  ) : (
+    <span style={{ ...box, background: 'var(--cream)', border: '1.5px dashed rgba(208,0,32,.35)', color: 'var(--ink-2)', fontSize: '.68rem', fontWeight: 700, display: 'grid', placeItems: 'center', textAlign: 'center', lineHeight: 1.2 }}>
+      No photo
+    </span>
   );
 }
