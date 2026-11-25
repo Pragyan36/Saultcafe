@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MediaPicker, UploadButton } from '../components/admin/MediaPicker';
+import { MediaPicker } from '../components/admin/MediaPicker';
 import { MoneyInput } from '../components/admin/MoneyInput';
 import { Dialog, FormError, PageHead } from '../components/admin/ui';
 import { useAuth } from '../hooks/useAuth';
@@ -41,10 +41,6 @@ function ItemsInner() {
     mutationFn: (i: AdminItem) => api.patch(`/api/admin/menu/items/${i._id}`, { isAvailable: !i.isAvailable }),
     onSuccess: invalidate,
   });
-  const setPhoto = useMutation({
-    mutationFn: ({ i, image }: { i: AdminItem; image: string }) => api.patch(`/api/admin/menu/items/${i._id}`, { image }),
-    onSuccess: invalidate,
-  });
   const remove = useMutation({ mutationFn: (i: AdminItem) => api.del(`/api/admin/menu/items/${i._id}`), onSuccess: invalidate });
   const move = useMutation({
     mutationFn: async ({ i, dir }: { i: AdminItem; dir: -1 | 1 }) => {
@@ -82,7 +78,7 @@ function ItemsInner() {
         <input type="search" placeholder="Search dishes" aria-label="Search dishes" value={q} onChange={(e) => setQ(e.target.value)} />
         {category && <span className="muted">Use ↑ ↓ to set the order shown on the menu.</span>}
       </div>
-      <FormError error={avail.error ?? remove.error ?? move.error ?? setPhoto.error} />
+      <FormError error={avail.error ?? remove.error ?? move.error} />
       <div className="table-wrap">
         <table className="t">
           <thead>
@@ -100,11 +96,6 @@ function ItemsInner() {
               <tr key={i._id}>
                 <td style={{ width: 96 }}>
                   <DishThumb item={i} />
-                  {writable && can('media.write') && (
-                    <div style={{ marginTop: 6 }}>
-                      <UploadButton accept="image/jpeg,image/png,image/webp" label={photoOf(i) ? 'Change' : 'Add photo'} onUploaded={(a) => setPhoto.mutate({ i, image: a._id })} />
-                    </div>
-                  )}
                 </td>
                 <td>
                   <b>{i.name}</b>{' '}
