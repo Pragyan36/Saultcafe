@@ -19,7 +19,7 @@ interface Dashboard {
 }
 
 export function DashboardPage() {
-  const { me } = useAuth();
+  const { me, can } = useAuth();
   const q = useQuery({ queryKey: ['admin', 'dashboard'], queryFn: () => api.get<Dashboard>('/api/admin/dashboard'), refetchInterval: 60_000 });
   const w = q.data?.widgets;
   return (
@@ -80,6 +80,7 @@ export function DashboardPage() {
           </div>
         )}
       </div>
+      {can('analytics.read') && <DailyTotals />}
       {w?.recentActivity && (
         <section className="card">
           <div className="page-head" style={{ marginBottom: 10 }}>
@@ -114,3 +115,73 @@ export function DashboardPage() {
 
 /** "2026-11-26" → "Thu 26 Nov" (the café's date, not the viewer's). */
 const fmtDay = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+const addDays = (d: string, n: number) => {
+  const x = new Date(d + 'T00:00:00Z');
+  x.setUTCDate(x.getUTCDate() + n);
+  return x.toISOString().slice(0, 10);
+};
+const money = (c: number) => `$${(c / 100).toFixed(2)}`;
+
+/** Sales total for each of the last 7 café days (Hobart time), newest first, zero days included. */
+function DailyTotals() {
+  const hours = useQuery({ queryKey: ['public', 'hours'], queryFn: () => api.get<{ status: { now: { date: string } } }>('/api/public/hours'), staleTime: 60_000 });
+  const today = hours.data?.status.now.date;
+  const from = today ? addDays(today, -6) : '';
+  const q = useQuery({
+    queryKey: ['admin', 'dashboard', 'daily', from, today],
+    queryFn: () => api.get<{ series: { period: string; orders: number; revenueCents: number }[] }>(`/api/admin/analytics/sales?from=${from}&to=${today}&group=day`),
+    enabled: !!today,
+    refetchInterval: 60_000,
+  });
+  if (!today || !q.data) return null;
+  const by = new Map(q.data.series.map((x) => [x.period, x]));
+  const days = Array.from({ length: 7 }, (_, k) => addDays(today, -k)).map((d) => ({ date: d, orders: by.get(d)?.orders ?? 0, cents: by.get(d)?.revenueCents ?? 0 }));
+  const total = days.reduce((n, d) => n + d.cents, 0);
+  const totalOrders = days.reduce((n, d) => n + d.orders, 0);
+  return (
+    <section className="card" style={{ marginBottom: 18 }}>
+      <div className="page-head" style={{ marginBottom: 10 }}>
+        <h2 style={{ fontWeight: 850, textTransform: 'uppercase', fontSize: '1.05rem' }}>Daily totals</h2>
+        <Link to="/admin/analytics" className="btn btn-plain btn-sm">
+          Sales analytics
+        </Link>
+      </div>
+      <table className="t">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th style={{ textAlign: 'right' }}>Orders</th>
+            <th style={{ textAlign: 'right' }}>Sales (GST incl.)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {days.map((d, k) => (
+            <tr key={d.date} style={k === 0 ? { fontWeight: 800 } : undefined}>
+              <td>
+                {fmtDay(d.date)}
+                {k === 0 ? ' · Today' : k === 1 ? ' · Yesterday' : ''}
+              </td>
+              <td style={{ textAlign: 'right' }}>{d.orders}</td>
+              <td style={{ textAlign: 'right', color: d.cents ? 'var(--ink)' : 'var(--ink-2)' }}>{money(d.cents)}</td>
+            </tr>
+          ))}
+          <tr>
+            <td>
+              <b>Last 7 days</b>
+            </td>
+            <td style={{ textAlign: 'right' }}>
+              <b>{totalOrders}</b>
+            </td>
+            <td style={{ textAlign: 'right' }}>
+              <b>{money(total)}</b>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="muted" style={{ fontSize: '.8rem', marginTop: 8 }}>
+        Online orders, café time (Hobart). Cancelled, refunded and unpaid card checkouts are not counted.
+      </p>
+    </section>
+  );
+}
