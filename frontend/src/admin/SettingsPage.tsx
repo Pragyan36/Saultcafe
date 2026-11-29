@@ -16,7 +16,7 @@ export function useAdminSettings() {
   const save = useMutation({
     mutationFn: (s: AdminSettings) => {
       const body = Object.fromEntries(Object.entries(s).filter(([k]) => !STRIP.includes(k)));
-      // Sub-documents carry Mongo _ids the API doesn't accept.
+      // Sub-documents carry _ids the API doesn't accept.
       if (body.ordering?.deliverySuburbs) body.ordering = { ...body.ordering, deliverySuburbs: body.ordering.deliverySuburbs.map(({ _id, ...d }: any) => d) };
       return api.put<AdminSettings>('/api/admin/settings', body);
     },

@@ -1,4 +1,4 @@
-import mongoose, { Schema, type InferSchemaType, type HydratedDocument } from 'mongoose';
+import { model, Schema, type InferSchemaType, type HydratedDocument } from '../../db/index.js';
 
 const cents = { type: Number, required: true, min: 0, max: 10_000_00, validate: Number.isInteger };
 
@@ -16,7 +16,7 @@ const categorySchema = new Schema(
   { timestamps: true },
 );
 categorySchema.index({ isActive: 1, sortOrder: 1 });
-export const MenuCategory = mongoose.model('MenuCategory', categorySchema);
+export const MenuCategory = model('MenuCategory', categorySchema);
 
 /* ---------- ProductOption (a reusable option group such as "Sauce") ---------- */
 const choiceSchema = new Schema({
@@ -39,7 +39,7 @@ const optionSchema = new Schema(
 optionSchema.pre('validate', function () {
   if (this.minSelect > this.maxSelect) this.invalidate('minSelect', 'Minimum cannot be more than maximum.');
 });
-export const ProductOption = mongoose.model('ProductOption', optionSchema);
+export const ProductOption = model('ProductOption', optionSchema);
 
 /* ---------- ProductVariation (embedded; e.g. Regular / Large) ---------- */
 const variationSchema = new Schema({
@@ -80,9 +80,9 @@ itemSchema.index({ category: 1, sortOrder: 1 });
 itemSchema.index({ isFeatured: 1 });
 itemSchema.index({ name: 'text', description: 'text' });
 itemSchema.pre('validate', function () {
-  const defaults = this.variations.filter((v) => v.isDefault).length;
+  const defaults = this.variations.filter((v: any) => v.isDefault).length;
   if (this.variations.length && defaults !== 1) this.invalidate('variations', 'Pick exactly one default variation.');
 });
 export type MenuItemT = InferSchemaType<typeof itemSchema>;
 export type MenuItemDoc = HydratedDocument<MenuItemT>;
-export const MenuItem = mongoose.model('MenuItem', itemSchema);
+export const MenuItem = model('MenuItem', itemSchema);

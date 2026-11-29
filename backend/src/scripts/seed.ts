@@ -1,10 +1,10 @@
 import { connectDb, disconnectDb } from '../config/db.js';
-import { env } from '../config/env.js';
+import { databaseUrl, env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { seedAll } from './seed-all.js';
 
 async function main() {
-  await connectDb(env.MONGODB_URI);
+  await connectDb(databaseUrl, env.TURSO_AUTH_TOKEN);
   await seedAll();
   await disconnectDb();
 }

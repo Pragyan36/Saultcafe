@@ -68,7 +68,7 @@ describe('server-side pricing', () => {
     const sauce = await ProductOption.findOne({ name: 'Sauce' });
     await expect(priceLines([{ itemId: String(shake!._id), qty: 1 }])).rejects.toThrow(/Choose flavour/);
     await expect(
-      priceLines([{ itemId: String(shake!._id), qty: 1, choiceIds: flavour!.choices.slice(0, 2).map((c) => String(c._id)) }]),
+      priceLines([{ itemId: String(shake!._id), qty: 1, choiceIds: flavour!.choices.slice(0, 2).map((c: any) => String(c._id)) }]),
     ).rejects.toThrow(/Too many/);
     await expect(
       priceLines([{ itemId: String(shake!._id), qty: 1, choiceIds: [String(flavour!.choices[0]!._id), String(sauce!.choices[0]!._id)] }]),

@@ -134,7 +134,7 @@ describe('stripe card payments', () => {
 
   it('expired checkouts cancel the intent; a late payment is refunded automatically', async () => {
     const o = await cardOrder();
-    await Order.collection.updateOne({ number: o.number }, { $set: { createdAt: new Date(Date.now() - 2 * 3600_000) } });
+    await Order.updateOne({ number: o.number }, { $set: { createdAt: new Date(Date.now() - 2 * 3600_000) } });
     const { expireUnpaidCardOrders } = await import('../src/modules/orders/cleanup.js');
     expect(await expireUnpaidCardOrders()).toBe(1);
     expect(canceled).toEqual(['pi_test_1']);

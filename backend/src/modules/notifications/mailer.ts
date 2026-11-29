@@ -1,4 +1,4 @@
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env, features } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
@@ -21,7 +21,7 @@ const outboxSchema = new Schema(
   { timestamps: true },
 );
 outboxSchema.index({ createdAt: -1 });
-export const EmailOutbox = mongoose.model('EmailOutbox', outboxSchema);
+export const EmailOutbox = model('EmailOutbox', outboxSchema);
 
 let transporter: Transporter | null = null;
 function getTransport(): Transporter | null {

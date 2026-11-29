@@ -6,6 +6,7 @@ import { seedMenu } from '../src/modules/menu/menu.seed.js';
 import { seedHours } from '../src/modules/opening-hours/hours.js';
 import { expireUnpaidCardOrders } from '../src/modules/orders/cleanup.js';
 import { Order } from '../src/modules/orders/order.models.js';
+import { newId } from '../src/db/index.js';
 import { Coupon } from '../src/modules/offers/coupon.model.js';
 import { RestaurantSettings, seedSettings } from '../src/modules/settings/settings.js';
 import { client, loggedIn, makeUser, PASSWORD } from './helpers.js';
@@ -82,7 +83,7 @@ describe('request hardening', () => {
     expect(r.headers['content-security-policy']).toMatch(/default-src 'self'/);
   });
 
-  it('strips Mongo operators and refuses oversized bodies', async () => {
+  it('strips query operators and refuses oversized bodies', async () => {
     const c = await client();
     const injected = await c.post('/api/public/contact', { name: 'x', email: 'a@b.co', message: 'hello there', $where: 'sleep(1000)' });
     expect(injected.status).toBe(400); // unknown key (sanitised to _where) rejected by strict schema
@@ -126,7 +127,7 @@ describe('order housekeeping', () => {
       scheduledFor: new Date(), scheduledLabel: 'x', items: [{ menuItem: coupon._id, name: 'x', unitPriceCents: 100, qty: 1, lineTotalCents: 100 }],
       subtotalCents: 100, totalCents: 0, gstCents: 0, coupon: coupon._id, paymentMethod: 'card', paymentStatus: 'awaiting_payment',
     });
-    await Order.collection.updateOne({ _id: o._id }, { $set: { createdAt: new Date(Date.now() - 2 * 3600_000) } }); // createdAt is immutable in Mongoose
+    await Order.updateOne({ _id: o._id }, { $set: { createdAt: new Date(Date.now() - 2 * 3600_000) } });
     expect(await expireUnpaidCardOrders()).toBe(1);
     const after = await Order.findById(o._id);
     expect(after!.status).toBe('CANCELLED');
@@ -140,7 +141,7 @@ describe('analytics', () => {
     const mk = (n: string, total: number, extra: Record<string, unknown> = {}) =>
       Order.create({
         number: n, publicId: n.padEnd(16, 'x'), trackingTokenHash: 'h', contact: { name: 'a', phone: '+61400000000' }, fulfilment: 'pickup',
-        scheduledFor: new Date(), scheduledLabel: 'x', items: [{ menuItem: new (Order.base.Types.ObjectId)(), name: 'Carbonara', unitPriceCents: total, qty: 1, lineTotalCents: total }],
+        scheduledFor: new Date(), scheduledLabel: 'x', items: [{ menuItem: newId(), name: 'Carbonara', unitPriceCents: total, qty: 1, lineTotalCents: total }],
         subtotalCents: total, totalCents: total, gstCents: Math.round(total / 11), paymentMethod: 'in_store', paymentStatus: 'paid', ...extra,
       });
     await mk('S-000001', 2235);

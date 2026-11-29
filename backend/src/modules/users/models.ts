@@ -1,4 +1,4 @@
-import mongoose, { Schema, type InferSchemaType, type HydratedDocument, Types } from 'mongoose';
+import { model, Schema, type InferSchemaType, type HydratedDocument, Types } from '../../db/index.js';
 import { ALL_PERMISSIONS } from './permissions.js';
 
 /* ---------- Permission ---------- */
@@ -10,7 +10,7 @@ const permissionSchema = new Schema(
   },
   { timestamps: true },
 );
-export const Permission = mongoose.model('Permission', permissionSchema);
+export const Permission = model('Permission', permissionSchema);
 
 /* ---------- Role ---------- */
 const roleSchema = new Schema(
@@ -25,7 +25,7 @@ const roleSchema = new Schema(
   { timestamps: true },
 );
 export type RoleDoc = HydratedDocument<InferSchemaType<typeof roleSchema>>;
-export const Role = mongoose.model('Role', roleSchema);
+export const Role = model('Role', roleSchema);
 
 /* ---------- User (staff) ---------- */
 const userSchema = new Schema(
@@ -56,7 +56,7 @@ userSchema.set('toJSON', {
   },
 });
 export type UserDoc = HydratedDocument<InferSchemaType<typeof userSchema>>;
-export const User = mongoose.model('User', userSchema);
+export const User = model('User', userSchema);
 
 /* ---------- RefreshToken ---------- */
 const refreshTokenSchema = new Schema(
@@ -73,8 +73,8 @@ const refreshTokenSchema = new Schema(
   },
   { timestamps: true },
 );
-// Expired tokens are removed by MongoDB automatically.
+// Expired tokens are removed by the database sweeper (TTL index).
 refreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-export const RefreshToken = mongoose.model('RefreshToken', refreshTokenSchema);
+export const RefreshToken = model('RefreshToken', refreshTokenSchema);
 
 export type ObjectId = Types.ObjectId;

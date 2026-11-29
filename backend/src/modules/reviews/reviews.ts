@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { z } from 'zod';
 import { permit } from '../../middleware/auth.js';
 import { publicWriteLimiter } from '../../middleware/rateLimit.js';
@@ -31,7 +31,7 @@ const reviewSchema = new Schema(
 );
 reviewSchema.index({ status: 1, createdAt: -1 });
 reviewSchema.index({ order: 1 }, { unique: true, sparse: true });
-export const Review = mongoose.model('Review', reviewSchema);
+export const Review = model('Review', reviewSchema);
 
 export const reviewsPublicRouter = Router();
 

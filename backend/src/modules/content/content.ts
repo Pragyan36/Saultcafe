@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { z } from 'zod';
 import { permit } from '../../middleware/auth.js';
 import { parse } from '../../middleware/validate.js';
@@ -19,7 +19,7 @@ const contentSchema = new Schema(
   },
   { timestamps: true },
 );
-export const WebsiteContent = mongoose.model('WebsiteContent', contentSchema);
+export const WebsiteContent = model('WebsiteContent', contentSchema);
 
 /* ---------- schemas per key: editable text only, no HTML anywhere ---------- */
 const t = (max: number) => z.string().trim().max(max);

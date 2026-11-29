@@ -1,4 +1,4 @@
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import type { Request } from 'express';
 import { logger } from '../../config/logger.js';
 
@@ -20,7 +20,7 @@ auditSchema.index({ entity: 1, entityId: 1 });
 auditSchema.index({ createdAt: -1 });
 auditSchema.index({ actor: 1, createdAt: -1 });
 
-export const AuditLog = mongoose.model('AuditLog', auditSchema);
+export const AuditLog = model('AuditLog', auditSchema);
 
 const SECRET_KEYS = /pass(word)?|hash|token|secret/i;
 

@@ -1,4 +1,4 @@
-import type { Model } from 'mongoose';
+import type { Model } from '../db/index.js';
 
 export const slugify = (s: string) =>
   s
@@ -12,7 +12,7 @@ export const slugify = (s: string) =>
     .slice(0, 80) || 'item';
 
 /** A slug unique within the model, adding -2, -3… if needed. */
-export async function uniqueSlug(model: Model<any>, name: string, excludeId?: unknown): Promise<string> {
+export async function uniqueSlug(model: Model, name: string, excludeId?: unknown): Promise<string> {
   const base = slugify(name);
   for (let i = 1; i < 500; i++) {
     const slug = i === 1 ? base : `${base}-${i}`;

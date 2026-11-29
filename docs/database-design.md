@@ -1,6 +1,13 @@
-# Database design (MongoDB / Mongoose)
+# Database design (Turso / libSQL)
 
-All collections have `createdAt`/`updatedAt` timestamps. Money is **integer cents (AUD)** in fields ending
+Data lives in a Turso database (libSQL, SQLite-compatible). Each model below is one table with
+`id TEXT PRIMARY KEY` (24-hex id), `v INTEGER` (write version) and `doc TEXT` (the record as JSON).
+Unique and lookup indexes are expression indexes on `json_extract(doc, …)`; the unique and partial
+indexes listed below are enforced by SQLite. Writes use optimistic concurrency on `v`, so conditional
+updates (coupon uses, order numbers, booking capacity) are atomic. Tables are created automatically
+on start. Code: `backend/src/db/`. Local development uses a SQLite file, tests use in-memory SQLite.
+
+All tables have `createdAt`/`updatedAt` timestamps. Money is **integer cents (AUD)** in fields ending
 `Cents`. Times of day are **minutes from midnight** in the restaurant timezone (`Australia/Hobart`).
 List endpoints paginate with `page`/`limit` (max 100) and return `{ items, page, limit, total }`.
 Soft delete (`deletedAt`) for menu items, categories, gallery, users, so history (orders) stays valid.

@@ -1,5 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
-import mongoose from 'mongoose';
+import { CastError, ValidationError } from '../db/index.js';
 import { isProd } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { HttpError } from '../utils/http.js';
@@ -19,11 +19,11 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err?.type === 'entity.parse.failed') {
     return res.status(400).json({ error: { code: 'BAD_JSON', message: 'Invalid JSON.' } });
   }
-  if (err instanceof mongoose.Error.ValidationError) {
+  if (err instanceof ValidationError) {
     const fields = Object.fromEntries(Object.entries(err.errors).map(([k, v]) => [k, v.message]));
     return res.status(400).json({ error: { code: 'BAD_REQUEST', message: 'Validation failed.', details: { fields } } });
   }
-  if (err instanceof mongoose.Error.CastError) {
+  if (err instanceof CastError) {
     return res.status(400).json({ error: { code: 'BAD_ID', message: 'Invalid id.' } });
   }
   if (err?.code === 11000) {

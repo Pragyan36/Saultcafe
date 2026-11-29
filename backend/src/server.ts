@@ -1,14 +1,16 @@
 import http from 'node:http';
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
-import { env } from './config/env.js';
+import { isConnected } from './db/index.js';
+import { databaseUrl, env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { attachRealtime } from './modules/notifications/notifications.js';
 import { startOrderCleanup } from './modules/orders/cleanup.js';
 import { stripeMode } from './modules/orders/payments.js';
 
 async function main() {
-  await connectDb(env.MONGODB_URI);
+  // dev:memory connects (and seeds) before loading this file.
+  if (!isConnected()) await connectDb(databaseUrl, env.TURSO_AUTH_TOKEN);
   const app = createApp();
   const server = http.createServer(app);
   attachRealtime(server);

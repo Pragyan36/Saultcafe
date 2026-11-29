@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { z } from 'zod';
 import { permit } from '../../middleware/auth.js';
 import { parse, parsePatch } from '../../middleware/validate.js';
@@ -25,7 +25,7 @@ const hoursSchema = new Schema(
   },
   { timestamps: true },
 );
-export const OpeningHours = mongoose.model('OpeningHours', hoursSchema);
+export const OpeningHours = model('OpeningHours', hoursSchema);
 
 const specialSchema = new Schema(
   {
@@ -36,7 +36,7 @@ const specialSchema = new Schema(
   },
   { timestamps: true },
 );
-export const SpecialOpeningHours = mongoose.model('SpecialOpeningHours', specialSchema);
+export const SpecialOpeningHours = model('SpecialOpeningHours', specialSchema);
 
 export type Period = { openMin: number; closeMin: number };
 

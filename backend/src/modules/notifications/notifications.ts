@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type http from 'node:http';
 import { Router } from 'express';
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { parseCookie } from 'cookie';
 import { Server } from 'socket.io';
 import { z } from 'zod';
@@ -28,7 +28,7 @@ const notificationSchema = new Schema(
 );
 notificationSchema.index({ createdAt: -1 });
 notificationSchema.index({ createdAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 90 });
-export const Notification = mongoose.model('Notification', notificationSchema);
+export const Notification = model('Notification', notificationSchema);
 
 /* ---------- realtime ---------- */
 let io: Server | null = null;
@@ -106,7 +106,7 @@ notificationsAdminRouter.get(
       Notification.find(filter).sort({ createdAt: -1 }).limit(50).lean(),
       Notification.countDocuments({ ...filter, readBy: { $ne: req.user!.id } }),
     ]);
-    res.json({ unread, items: items.map((n) => ({ ...n, read: n.readBy.some((u) => String(u) === req.user!.id), readBy: undefined })) });
+    res.json({ unread, items: items.map((n) => ({ ...n, read: n.readBy.some((u: unknown) => String(u) === req.user!.id), readBy: undefined })) });
   }),
 );
 

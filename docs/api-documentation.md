@@ -79,7 +79,7 @@ Status of each group is updated as phases land. `planned` = designed, not built 
 
 ## Pricing rule (Phase 4)
 `modules/menu/pricing.ts → priceLines()` is the only place item prices are calculated. Input lines carry
-`itemId`, `variationId?`, `choiceIds[]`, `qty`. It loads prices from MongoDB, checks availability, category
+`itemId`, `variationId?`, `choiceIds[]`, `qty`. It loads prices from the database, checks availability, category
 visibility, option min/max and that every choice belongs to the item, and returns snapshot lines in cents.
 
 ## Uploads (Phase 5)

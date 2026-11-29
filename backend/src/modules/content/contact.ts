@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { z } from 'zod';
 import { permit } from '../../middleware/auth.js';
 import { publicWriteLimiter } from '../../middleware/rateLimit.js';
@@ -23,7 +23,7 @@ const msgSchema = new Schema(
   { timestamps: true },
 );
 msgSchema.index({ status: 1, createdAt: -1 });
-export const ContactMessage = mongoose.model('ContactMessage', msgSchema);
+export const ContactMessage = model('ContactMessage', msgSchema);
 
 export const contactPublicRouter = Router();
 contactPublicRouter.post(

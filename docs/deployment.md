@@ -1,13 +1,13 @@
 # Deployment
 
 One Node server serves both the API and the built React website from the same domain. That keeps sign-in
-cookies first-party and needs only one service. MongoDB runs on Atlas; images/videos on Cloudinary
+cookies first-party and needs only one service. The database is on Turso; images/videos on Cloudinary
 (optional); payments on Stripe (optional); email over SMTP (optional).
 
 ```
 Browser ──HTTPS──▶ host (Render / Railway / Fly / VPS + Caddy/Nginx)
                      └─ node backend/dist/server.js   (API + /socket.io + website from frontend/dist)
-                          ├─ MongoDB Atlas
+                          ├─ Turso (libSQL database)
                           ├─ Cloudinary (if configured, else local ./uploads on a persistent disk)
                           ├─ Stripe (if configured)
                           └─ SMTP (if configured, else emails saved in EmailOutbox)
@@ -17,22 +17,22 @@ Browser ──HTTPS──▶ host (Render / Railway / Fly / VPS + Caddy/Nginx)
 
 | Service | Needed for | Free tier |
 |---|---|---|
-| MongoDB Atlas | **required** — all data | M0 is fine to start; M10+ adds automatic backups |
+| Turso | **required** — all data | free plan is plenty to start; includes point-in-time restore |
 | A host with Node 22.22+ | **required** — runs the site | Render/Railway/Fly have small plans |
 | A domain + HTTPS | **required** for production | HTTPS is automatic on Render/Railway/Fly/Caddy |
 | Cloudinary | image/video hosting & CDN | yes |
 | Stripe | card payments, delivery | pay per transaction |
 | Email (Postmark, Mailgun, SendGrid, Google Workspace SMTP…) | confirmations and alerts | most have a free tier |
 
-## 2. MongoDB Atlas
+## 2. Turso database
 
-1. Create a project and a cluster (region close to Hobart, e.g. Sydney `ap-southeast-2`).
-2. **Database Access → Add user**: username e.g. `sault-app`, strong password, built-in role `readWrite`
-   on database `sault` only. Do not use an Atlas admin user for the app.
-3. **Network Access**: add your host's outbound IP(s). Avoid `0.0.0.0/0` unless your host has no fixed IP.
-4. **Connect → Drivers** → copy the `mongodb+srv://…` string and set the database name to `sault`:
-   `mongodb+srv://sault-app:<password>@<cluster>.mongodb.net/sault?retryWrites=true&w=majority`
-5. Backups: on M10+ enable Cloud Backup. On M0, schedule `mongodump` from a trusted machine.
+1. At https://app.turso.tech create a database (e.g. `sault`) in a location close to your host
+   (Sydney if the host is in Australia).
+2. Copy its URL (`libsql://sault-<org>.turso.io`) → `TURSO_DATABASE_URL`.
+3. Create a token for that database only (**Generate Token** in the dashboard, or
+   `turso db tokens create sault`) → `TURSO_AUTH_TOKEN`. Keep it in the host's secret env, never in git.
+4. Tables and indexes are created automatically when the server (or `npm run seed`) first connects.
+5. Backups: Turso keeps point-in-time history; you can also run `turso db shell sault .dump > backup.sql`.
 
 ## 3. Environment variables (server only — never put these in the frontend)
 
@@ -42,7 +42,7 @@ See `backend/.env.example`. Production values:
 |---|---|
 | `NODE_ENV` | `production` (Secure cookies, HSTS, no error details) |
 | `PORT` | what the host gives you (often set automatically) |
-| `MONGODB_URI` | from step 2 |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | from step 2 |
 | `JWT_ACCESS_SECRET` | 64 random chars: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
 | `CORS_ORIGINS` | your site origin(s), e.g. `https://saultcafe.com.au,https://www.saultcafe.com.au` — **must include the site's own origin** |
 | `PUBLIC_SITE_URL` | `https://saultcafe.com.au` (used in emails) |
@@ -103,7 +103,7 @@ docker run -p 4000:4000 --env-file backend/.env -v sault-uploads:/app/backend/up
 
 Set `SMTP_HOST`, `SMTP_PORT` (587 STARTTLS or 465 TLS), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`
 (e.g. `SAULT Café <orders@saultcafe.com.au>`). Add the provider's SPF/DKIM DNS records so mail isn't marked as spam.
-Until SMTP is set, every email is still recorded in the `emailoutboxes` collection with status `not_configured`.
+Until SMTP is set, every email is still recorded in the `emailoutboxes` table with status `not_configured`.
 
 ## 8. Operations
 

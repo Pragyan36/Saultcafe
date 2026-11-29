@@ -1,4 +1,4 @@
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 
 export const ORDER_STATUS = ['PENDING', 'ACCEPTED', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY', 'COMPLETED', 'CANCELLED', 'REFUNDED'] as const;
 export type OrderStatus = (typeof ORDER_STATUS)[number];
@@ -56,7 +56,7 @@ orderSchema.index({ customer: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1 });
 orderSchema.index({ scheduledFor: 1 });
 orderSchema.index({ 'contact.phone': 1, coupon: 1 });
-export const Order = mongoose.model('Order', orderSchema);
+export const Order = model('Order', orderSchema);
 export type OrderDoc = InstanceType<typeof Order>;
 
 const paymentSchema = new Schema(
@@ -74,4 +74,4 @@ const paymentSchema = new Schema(
   { timestamps: true },
 );
 paymentSchema.index({ providerRef: 1 }, { unique: true, sparse: true });
-export const Payment = mongoose.model('Payment', paymentSchema);
+export const Payment = model('Payment', paymentSchema);

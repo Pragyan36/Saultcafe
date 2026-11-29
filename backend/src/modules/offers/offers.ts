@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { z } from 'zod';
 import { permit } from '../../middleware/auth.js';
 import { parse, parsePatch } from '../../middleware/validate.js';
@@ -28,7 +28,7 @@ const promotionSchema = new Schema(
   { timestamps: true },
 );
 promotionSchema.index({ isPublished: 1, sortOrder: 1 });
-export const Promotion = mongoose.model('Promotion', promotionSchema);
+export const Promotion = model('Promotion', promotionSchema);
 registerAssetUsage(async (id) => !!(await Promotion.exists({ image: id })));
 
 /** Internal links only (e.g. /menu, /reserve) so promotions can't point visitors at other sites. */

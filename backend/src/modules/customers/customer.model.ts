@@ -1,4 +1,4 @@
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 
 /** A guest who ordered or booked. Identified by phone (normalised). No password: customers don't log in. */
 const customerSchema = new Schema(
@@ -20,7 +20,7 @@ const customerSchema = new Schema(
 customerSchema.index({ email: 1 }, { sparse: true });
 customerSchema.index({ name: 'text', email: 'text', phone: 'text' });
 customerSchema.index({ lastOrderAt: -1 });
-export const Customer = mongoose.model('Customer', customerSchema);
+export const Customer = model('Customer', customerSchema);
 
 /** Find or create by phone, refreshing name/email to the latest given. */
 export async function upsertCustomer(c: { name: string; phone: string; email?: string }) {
@@ -33,7 +33,7 @@ export async function upsertCustomer(c: { name: string; phone: string; email?: s
 
 /** Atomic counters for human-readable numbers (S-000123). */
 const counterSchema = new Schema({ _id: String, seq: { type: Number, default: 0 } });
-export const Counter = mongoose.model('Counter', counterSchema);
+export const Counter = model('Counter', counterSchema);
 export async function nextSeq(name: string) {
   const c = await Counter.findOneAndUpdate({ _id: name }, { $inc: { seq: 1 } }, { upsert: true, new: true });
   return c!.seq;

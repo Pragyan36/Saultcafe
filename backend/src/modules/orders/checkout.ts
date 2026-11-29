@@ -98,7 +98,7 @@ export async function quote(input: CheckoutInput): Promise<Quote> {
   let suburb: Quote['suburb'];
   if (input.fulfilment === 'delivery') {
     if (!input.address) throw badRequest('Add the street address for your delivery.', { fields: { 'address.street': 'Required.' } });
-    const zone = (o.deliverySuburbs ?? []).find((z) => z.name!.toLowerCase() === input.address!.suburb.toLowerCase());
+    const zone = (o.deliverySuburbs ?? []).find((z: any) => z.name!.toLowerCase() === input.address!.suburb.toLowerCase());
     if (!zone) throw badRequest("Sorry, we don't deliver to that suburb.", { fields: { 'address.suburb': 'Not in our delivery area.' } });
     suburb = { name: zone.name!, postcode: zone.postcode ?? '' };
     if (subtotalCents < (o.deliveryMinCents ?? 0)) {

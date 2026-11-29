@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
-import mongoose, { Schema, Types } from 'mongoose';
+import { model, Schema, Types } from '../../db/index.js';
 import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { permit } from '../../middleware/auth.js';
@@ -55,7 +55,7 @@ reservationSchema.index(
   { 'contact.phone': 1, date: 1, startMin: 1 },
   { unique: true, partialFilterExpression: { status: { $in: ACTIVE } }, name: 'uniq_active_booking' },
 );
-export const Reservation = mongoose.model('Reservation', reservationSchema);
+export const Reservation = model('Reservation', reservationSchema);
 
 /* ---------- availability ---------- */
 type Cfg = Awaited<ReturnType<typeof getSettings>>['reservations'];

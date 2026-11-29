@@ -32,7 +32,7 @@ function trackUrl(o: { publicId: string }, token: string) {
 
 async function announce(o: OrderDoc, token?: string) {
   const s = await getSettings();
-  const lines = o.items.map((i) => `${i.qty} × ${i.name}${i.variation?.name ? ` (${i.variation.name})` : ''}${i.options.length ? ` [${i.options.map((x) => x.name).join(', ')}]` : ''} — ${money(i.lineTotalCents)}`).join('\n');
+  const lines = o.items.map((i: any) => `${i.qty} × ${i.name}${i.variation?.name ? ` (${i.variation.name})` : ''}${i.options.length ? ` [${i.options.map((x: any) => x.name).join(', ')}]` : ''} — ${money(i.lineTotalCents)}`).join('\n');
   const where = o.fulfilment === 'delivery' ? `Delivery to ${o.address?.street}, ${o.address?.suburb}` : `Pickup from ${s.address?.line1}, ${s.address?.suburb}`;
   const n = s.notifications;
   if (o.contact!.email && n?.emailCustomers !== false) {

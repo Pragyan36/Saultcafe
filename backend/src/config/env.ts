@@ -12,7 +12,10 @@ const optional = z
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
-  MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
+  /** Turso database URL (libsql://<db>-<org>.turso.io). Locally a SQLite file is used when unset. */
+  TURSO_DATABASE_URL: optional,
+  /** Turso auth token (not needed for a local file). */
+  TURSO_AUTH_TOKEN: optional,
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
   CORS_ORIGINS: z
     .string()
@@ -55,6 +58,11 @@ function load(): Env {
 }
 
 export const env = load();
+if (env.NODE_ENV === 'production' && !env.TURSO_DATABASE_URL) {
+  throw new Error('Invalid environment configuration:\n  TURSO_DATABASE_URL is required in production\nSee backend/.env.example');
+}
+/** Database to use: Turso when configured, otherwise a local SQLite file for development. */
+export const databaseUrl = env.TURSO_DATABASE_URL ?? 'file:data/sault.db';
 export const isProd = env.NODE_ENV === 'production';
 export const isTest = env.NODE_ENV === 'test';
 

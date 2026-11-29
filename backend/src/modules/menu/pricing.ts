@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { Types } from '../../db/index.js';
 import { badRequest } from '../../utils/http.js';
 import { MenuCategory, MenuItem, ProductOption } from './menu.models.js';
 
@@ -53,8 +53,8 @@ export async function priceLines(lines: LineInput[]): Promise<PricedLine[]> {
     let variation: PricedLine['variation'];
     if (item.variations.length) {
       const v = l.variationId
-        ? item.variations.find((x) => String(x._id) === l.variationId)
-        : item.variations.find((x) => x.isDefault);
+        ? item.variations.find((x: any) => String(x._id) === l.variationId)
+        : item.variations.find((x: any) => x.isDefault);
       if (!v) throw badRequest(`Choose a size for ${item.name}.`);
       if (!v.isAvailable) throw badRequest(`${item.name} (${v.name}) is sold out right now.`);
       base = v.priceCents;
@@ -68,8 +68,8 @@ export async function priceLines(lines: LineInput[]): Promise<PricedLine[]> {
     for (const gid of item.optionGroups.map(String)) {
       const g = groups.get(gid);
       if (!g) continue;
-      const picked = g.choices.filter((c) => chosen.has(String(c._id)));
-      picked.forEach((c) => chosen.delete(String(c._id)));
+      const picked = g.choices.filter((c: any) => chosen.has(String(c._id)));
+      picked.forEach((c: any) => chosen.delete(String(c._id)));
       if (picked.length < g.minSelect) throw badRequest(`Choose ${g.name.toLowerCase()} for ${item.name}.`);
       if (picked.length > g.maxSelect) throw badRequest(`Too many ${g.name.toLowerCase()} choices for ${item.name}.`);
       for (const c of picked) {

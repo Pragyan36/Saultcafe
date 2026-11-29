@@ -1,4 +1,4 @@
-import mongoose, { Schema, type InferSchemaType } from 'mongoose';
+import { model, Schema, type InferSchemaType } from '../../db/index.js';
 
 /** Any stored image or video. Local disk or Cloudinary. `isProtected` assets (original hero, logo) can't be deleted. */
 const fileAssetSchema = new Schema(
@@ -23,4 +23,4 @@ const fileAssetSchema = new Schema(
 fileAssetSchema.index({ kind: 1, createdAt: -1 });
 
 export type FileAssetT = InferSchemaType<typeof fileAssetSchema>;
-export const FileAsset = mongoose.model('FileAsset', fileAssetSchema);
+export const FileAsset = model('FileAsset', fileAssetSchema);

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { z } from 'zod';
 import { permit } from '../../middleware/auth.js';
 import { parse, parsePatch } from '../../middleware/validate.js';
@@ -22,7 +22,7 @@ const heroSchema = new Schema(
   { timestamps: true },
 );
 heroSchema.index({ isActive: 1 });
-export const HeroMedia = mongoose.model('HeroMedia', heroSchema);
+export const HeroMedia = model('HeroMedia', heroSchema);
 
 registerAssetUsage(async (id) => !!(await HeroMedia.exists({ $or: [{ asset: id }, { poster: id }] })));
 

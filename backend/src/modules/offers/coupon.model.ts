@@ -1,4 +1,4 @@
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { badRequest } from '../../utils/http.js';
 
 const couponSchema = new Schema(
@@ -19,7 +19,7 @@ const couponSchema = new Schema(
   },
   { timestamps: true },
 );
-export const Coupon = mongoose.model('Coupon', couponSchema);
+export const Coupon = model('Coupon', couponSchema);
 export type CouponDoc = InstanceType<typeof Coupon>;
 
 /** Validates a code for a subtotal and returns the discount in cents (never more than the subtotal). */

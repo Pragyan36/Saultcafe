@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { z } from 'zod';
 import { permit } from '../../middleware/auth.js';
 import { parse, parsePatch } from '../../middleware/validate.js';
@@ -20,7 +20,7 @@ const gallerySchema = new Schema(
   { timestamps: true },
 );
 gallerySchema.index({ isPublished: 1, sortOrder: 1 });
-export const GalleryItem = mongoose.model('GalleryItem', gallerySchema);
+export const GalleryItem = model('GalleryItem', gallerySchema);
 
 registerAssetUsage(async (id) => !!(await GalleryItem.exists({ asset: id })));
 

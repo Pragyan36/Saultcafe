@@ -72,7 +72,7 @@ async function handlePaymentIntent(event: Stripe.Event) {
   const pi = event.data.object as Stripe.PaymentIntent;
   const payment = await Payment.findOne({ providerRef: pi.id });
   if (!payment) return logger.warn({ pi: pi.id }, 'webhook for unknown payment');
-  if (payment.events.some((e) => e.id === event.id)) return 'duplicate';
+  if (payment.events.some((e: any) => e.id === event.id)) return 'duplicate';
 
   if (event.type === 'payment_intent.succeeded') {
     if (pi.amount_received !== payment.amountCents || pi.currency.toUpperCase() !== payment.currency) {
@@ -113,7 +113,7 @@ async function handleChargeRefunded(event: Stripe.Event) {
   const piId = typeof ch.payment_intent === 'string' ? ch.payment_intent : ch.payment_intent?.id;
   if (!piId) return;
   const payment = await Payment.findOne({ providerRef: piId });
-  if (!payment || payment.events.some((e) => e.id === event.id)) return;
+  if (!payment || payment.events.some((e: any) => e.id === event.id)) return;
   payment.refundedCents = Math.max(payment.refundedCents, ch.amount_refunded);
   payment.status = payment.refundedCents >= payment.amountCents ? 'refunded' : 'partially_refunded';
   payment.events.push({ id: event.id, type: event.type, at: new Date() });

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import mongoose, { Schema } from 'mongoose';
+import { model, Schema } from '../../db/index.js';
 import { z } from 'zod';
 import { permit } from '../../middleware/auth.js';
 import { parse } from '../../middleware/validate.js';
@@ -67,7 +67,7 @@ const settingsSchema = new Schema(
   },
   { timestamps: true },
 );
-export const RestaurantSettings = mongoose.model('RestaurantSettings', settingsSchema);
+export const RestaurantSettings = model('RestaurantSettings', settingsSchema);
 
 export async function getSettings() {
   const s = await RestaurantSettings.findOne({ key: 'default' }).lean();
@@ -120,7 +120,7 @@ export function publicSettings(s: Awaited<ReturnType<typeof getSettings>>) {
       deliveryFeeCents: s.ordering?.deliveryFeeCents,
       deliveryMinCents: s.ordering?.deliveryMinCents,
       freeDeliveryOverCents: s.ordering?.freeDeliveryOverCents,
-      deliverySuburbs: (s.ordering?.deliverySuburbs ?? []).map((d) => ({ name: d.name, postcode: d.postcode })),
+      deliverySuburbs: (s.ordering?.deliverySuburbs ?? []).map((d: any) => ({ name: d.name, postcode: d.postcode })),
       payAtPickup: s.ordering?.payAtPickup ?? true,
     },
     reservations: { enabled: s.reservations?.enabled ?? false, maxPartySize: s.reservations?.maxPartySize },
@@ -132,7 +132,8 @@ settingsPublicRouter.get(
   '/',
   ah(async (_req, res) => {
     res.set('Cache-Control', 'public, max-age=30');
-    const legal = await mongoose.connection.collection('websitecontents').find({ key: { $in: ['privacy', 'terms'] }, 'data.body': { $nin: ['', null] } }).project({ key: 1 }).toArray();
+    const { WebsiteContent } = await import('../content/content.js');
+    const legal = await WebsiteContent.find({ key: { $in: ['privacy', 'terms'] }, 'data.body': { $nin: ['', null] } }).select('key').lean();
     const has = new Set(legal.map((d) => d.key));
     res.json({ ...publicSettings(await getSettings()), hasPrivacy: has.has('privacy'), hasTerms: has.has('terms') });
   }),

@@ -1,6 +1,6 @@
 # Architecture
 
-Modular monolith: one Express API, one React SPA, one MongoDB database. Built so a second restaurant can
+Modular monolith: one Express API, one React SPA, one Turso (libSQL) database. Built so a second restaurant can
 reuse it by changing `RestaurantSettings` + seed data, not code.
 
 ```
@@ -21,7 +21,7 @@ SAULT Café Moonah/            (= sault-cafe/)
 │     ├─ stores/              cart store (localStorage), auth store
 │     ├─ types/               shared DTO types
 │     └─ utils/               money, time (Hobart), slug
-├─ backend/                   Node + Express + TS + Mongoose
+├─ backend/                   Node + Express + TS + libSQL (src/db)
 │  └─ src/
 │     ├─ config/              env (zod-validated), db, logger, cors
 │     ├─ middleware/          auth, permit(perm), csrf, rateLimit, validate(zod), error, audit, upload
@@ -38,9 +38,9 @@ SAULT Café Moonah/            (= sault-cafe/)
 
 ```
 Browser ──HTTPS──> Express
-                    helmet → cors(strict allowlist) → cookie-parser → json(limit) → mongo-sanitize
+                    helmet → cors(strict allowlist) → cookie-parser → json(limit) → key sanitizer
                     → rateLimit → csrf (unsafe methods) → route → auth? → permit(perm)? → zod validate
-                    → controller → service → Mongoose → MongoDB
+                    → controller → service → models (src/db) → Turso
                     service emits → Socket.IO (admin room) + Notification + email outbox
                     audit middleware writes AuditLog for admin mutations
 ```
@@ -59,7 +59,7 @@ Browser ──HTTPS──> Express
 
 | Integration | Env | When missing |
 |---|---|---|
-| MongoDB Atlas | `MONGODB_URI` | server refuses to start (tests use in-memory Mongo) |
+| Turso | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | production refuses to start; development uses a local SQLite file, tests use in-memory SQLite |
 | Cloudinary | `CLOUDINARY_*` | uploads stored in `backend/uploads/`, served at `/uploads` |
 | Email (SMTP) | `SMTP_*`, `MAIL_FROM` | emails written to `EmailOutbox` + log; admin sees "email not configured" |
 | Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | online payment hidden; "Pay at pickup" only |

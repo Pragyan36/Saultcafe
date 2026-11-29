@@ -5,9 +5,9 @@ import compression from 'compression';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
-import mongoSanitize from 'express-mongo-sanitize';
 import helmet from 'helmet';
-import mongoose from 'mongoose';
+import { isConnected } from './db/index.js';
+import { sanitizeKeys } from './middleware/sanitize.js';
 import { pinoHttp } from 'pino-http';
 import { env, features, isProd } from './config/env.js';
 import { logger } from './config/logger.js';
@@ -83,13 +83,13 @@ export function createApp() {
   app.use(WEBHOOK_PATHS, express.raw({ type: 'application/json', limit: '1mb' }));
   app.use(express.json({ limit: '200kb' }));
   app.use(express.urlencoded({ extended: false, limit: '50kb' }));
-  app.use(mongoSanitize({ replaceWith: '_' }));
+  app.use(sanitizeKeys);
   app.use('/api', csrf(WEBHOOK_PATHS.map((p) => p.replace(/^\/api/, ''))));
 
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
-      db: mongoose.connection.readyState === 1 ? 'up' : 'down',
+      db: isConnected() ? 'up' : 'down',
       integrations: features,
     });
   });

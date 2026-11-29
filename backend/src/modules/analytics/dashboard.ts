@@ -40,7 +40,7 @@ registerDashboardWidget({
   key: 'recentActivity',
   permission: 'audit.read',
   load: async () =>
-    AuditLog.find({ action: { $not: /^auth\.(login|refresh)/ } })
+    AuditLog.find({ $nor: [{ action: /^auth\.login/ }, { action: /^auth\.refresh/ }] })
       .sort({ createdAt: -1 })
       .limit(8)
       .select('action entity entityId actorEmail createdAt')

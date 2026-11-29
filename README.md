@@ -1,7 +1,7 @@
 # SAULT Café Moonah — website, online ordering, bookings & admin
 
 React + TypeScript + Vite website (ported from the original design, original hero video kept), Node +
-Express + TypeScript API, MongoDB (Atlas) via Mongoose, Socket.IO live notifications, optional Cloudinary,
+Express + TypeScript API, Turso (libSQL / SQLite) database, Socket.IO live notifications, optional Cloudinary,
 Stripe and SMTP.
 
 | Folder | What |
