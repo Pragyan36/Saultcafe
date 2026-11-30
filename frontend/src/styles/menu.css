@@ -233,3 +233,13 @@
 }
 @media (max-width:620px){ .pg-menu .grid{grid-template-columns:minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ .pg-menu .panel,.pg-menu .scrim{transition:none} }
+/* add-ons (extras, toppings) shown on the card with their prices */
+.pg-menu .card .addons{border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:.86rem}
+.pg-menu .card .addons summary{cursor:pointer;padding:7px 10px;font-weight:600;color:var(--ink)}
+.pg-menu .card .addons summary small{font-weight:400;color:var(--ink-2)}
+.pg-menu .card .addons ul{list-style:none;margin:0;padding:0 10px 8px;display:grid;gap:2px}
+.pg-menu .card .addons label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:2px 0}
+.pg-menu .card .addons label span{flex:1}
+.pg-menu .card .addons label em{font-style:normal;color:var(--ink-2);white-space:nowrap}
+.pg-menu .card .addons label.off{opacity:.5;cursor:not-allowed}
+.pg-menu .card .addons input{accent-color:var(--red,currentColor);margin:0}

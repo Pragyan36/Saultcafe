@@ -45,22 +45,36 @@ export function LogoFallback() {
   );
 }
 
-/** Single-choice groups render as a select right on the card, like the original. */
-const inlineable = (i: PublicItem) => i.optionGroups.every((g) => g.maxSelect === 1);
 const noneLabel = (g: OptionGroup) => `No ${g.name.toLowerCase()}`;
+const isMulti = (g: OptionGroup) => g.maxSelect > 1;
+/** Long add-on lists start folded so cards stay readable. */
+const FOLD_AFTER = 6;
 
 export function MenuCard({ item, categoryName }: { item: PublicItem; categoryName: string }) {
   const lines = useCart();
   const defaultVar = item.variations.find((v) => v.isDefault)?.id;
   const [variation, setVariation] = useState(defaultVar);
-  const [picks, setPicks] = useState<Record<string, string>>(() =>
-    Object.fromEntries(item.optionGroups.filter((g) => g.minSelect > 0).map((g) => [g.id, g.choices.find((c) => c.isAvailable)?.id ?? ''])),
+  // Single-choice groups: a select (required ones preselect the first available choice).
+  // Multi-choice groups (extras, toppings): checkboxes on the card, with their prices.
+  const [picks, setPicks] = useState<Record<string, string[]>>(() =>
+    Object.fromEntries(
+      item.optionGroups.map((g) => {
+        const first = g.choices.find((c) => c.isAvailable)?.id;
+        return [g.id, !isMulti(g) && g.minSelect > 0 && first ? [first] : []];
+      }),
+    ),
   );
   const qty = lines.filter((l) => l.itemId === item.id).reduce((n, l) => n + l.qty, 0);
   const simple = !item.variations.length && !item.optionGroups.length;
-  const choiceIds = Object.values(picks).filter(Boolean);
+  const choiceIds = Object.values(picks).flat();
   const vPrice = item.variations.find((v) => v.id === variation)?.priceCents ?? item.priceCents;
   const extra = item.optionGroups.flatMap((g) => g.choices).filter((c) => choiceIds.includes(c.id)).reduce((a, c) => a + c.priceCents, 0);
+  const missing = item.optionGroups.some((g) => (picks[g.id]?.length ?? 0) < g.minSelect);
+  const toggle = (g: OptionGroup, id: string, on: boolean) =>
+    setPicks((p) => {
+      const cur = p[g.id] ?? [];
+      return { ...p, [g.id]: on ? (cur.length < g.maxSelect ? [...cur, id] : cur) : cur.filter((x) => x !== id) };
+    });
   const tagClass = (b: string) => (/vegetarian|vegan/i.test(b) ? 'badge veg' : 'badge');
 
   return (
@@ -88,9 +102,40 @@ export function MenuCard({ item, categoryName }: { item: PublicItem; categoryNam
           ))}
         </select>
       )}
-      {inlineable(item) &&
-        item.optionGroups.map((g) => (
-          <select key={g.id} aria-label={`${item.name} ${g.name.toLowerCase()}`} value={picks[g.id] ?? ''} onChange={(e) => setPicks((p) => ({ ...p, [g.id]: e.target.value }))}>
+      {item.optionGroups.map((g) =>
+        isMulti(g) ? (
+          <details key={g.id} className="addons" open={g.choices.length <= FOLD_AFTER}>
+            <summary>
+              {g.name}
+              <small>
+                {' '}
+                {g.minSelect ? `pick ${g.minSelect}–${g.maxSelect}` : `optional, up to ${g.maxSelect}`}
+                {picks[g.id]?.length ? ` · ${picks[g.id]!.length} chosen` : ''}
+              </small>
+            </summary>
+            <ul>
+              {g.choices.map((c) => {
+                const on = !!picks[g.id]?.includes(c.id);
+                const full = (picks[g.id]?.length ?? 0) >= g.maxSelect;
+                return (
+                  <li key={c.id}>
+                    <label className={!c.isAvailable ? 'off' : undefined}>
+                      <input type="checkbox" checked={on} disabled={!c.isAvailable || (!on && full)} onChange={(e) => toggle(g, c.id, e.target.checked)} />
+                      <span>{c.name}</span>
+                      <em>{!c.isAvailable ? 'unavailable' : c.priceCents ? `+${money(c.priceCents)}` : ''}</em>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ) : (
+          <select
+            key={g.id}
+            aria-label={`${item.name} ${g.name.toLowerCase()}`}
+            value={picks[g.id]?.[0] ?? ''}
+            onChange={(e) => setPicks((p) => ({ ...p, [g.id]: e.target.value ? [e.target.value] : [] }))}
+          >
             {g.minSelect === 0 && <option value="">{noneLabel(g)}</option>}
             {g.choices.map((c) => (
               <option key={c.id} value={c.id} disabled={!c.isAvailable}>
@@ -100,7 +145,8 @@ export function MenuCard({ item, categoryName }: { item: PublicItem; categoryNam
               </option>
             ))}
           </select>
-        ))}
+        ),
+      )}
 
       <div className="bot">
         <span className="pr">{money(vPrice + extra)}</span>
@@ -109,10 +155,6 @@ export function MenuCard({ item, categoryName }: { item: PublicItem; categoryNam
             <button className="add" type="button" disabled aria-disabled="true">
               Sold out
             </button>
-          ) : !inlineable(item) ? (
-            <Link className="add" to={`/menu/${item.slug}`}>
-              Choose
-            </Link>
           ) : qty && simple ? (
             <span className="stepper">
               <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => cart.change(lineKey(item.id, undefined, []), -1)}>
@@ -124,7 +166,7 @@ export function MenuCard({ item, categoryName }: { item: PublicItem; categoryNam
               </button>
             </span>
           ) : (
-            <button className="add" type="button" onClick={() => cart.add(item.id, variation, choiceIds)}>
+            <button className="add" type="button" disabled={missing} title={missing ? 'Choose your options first' : undefined} onClick={() => cart.add(item.id, variation, choiceIds)}>
               <Icon id="i-plus" />
               {qty ? `Add (${qty})` : 'Add'}
             </button>
