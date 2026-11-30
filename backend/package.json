@@ -14,7 +14,9 @@
     "test": "vitest run",
     "seed": "tsx src/scripts/seed.ts",
     "dev:memory": "tsx src/scripts/dev-memory.ts",
-    "seed:prod": "node dist/scripts/seed.js"
+    "seed:prod": "node dist/scripts/seed.js",
+    "menu:import": "tsx src/scripts/import-menu.ts",
+    "menu:import:prod": "node dist/scripts/import-menu.js"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

@@ -61,7 +61,7 @@ describe('stripe card payments', () => {
     expect(slots.body.publishableKey).toMatch(/^pk_test_/);
     const day = slots.body.days.at(-1);
     const c = await client();
-    const item = await MenuItem.findOne({ slug: 'carbonara' });
+    const item = await MenuItem.findOne({ slug: 'nachos' });
     const r = await c.post('/api/orders', {
       lines: [{ itemId: String(item!._id), qty: 2 }],
       fulfilment: 'pickup',
@@ -75,7 +75,7 @@ describe('stripe card payments', () => {
 
   it('creates a PaymentIntent for the server total and hides the order until paid', async () => {
     const o = await cardOrder();
-    expect(created[0]).toMatchObject({ amount: 4470, currency: 'aud' });
+    expect(created[0]).toMatchObject({ amount: 4200, currency: 'aud' });
     expect(o.clientSecret).toMatch(/secret/);
     expect(o.paymentStatus).toBe('awaiting_payment');
     const k = await loggedIn('Kitchen');
@@ -90,7 +90,7 @@ describe('stripe card payments', () => {
 
   it('marks paid only on a verified succeeded event, once, and with the right amount', async () => {
     const o = await cardOrder();
-    const evt = { id: 'evt_1', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4470, currency: 'aud' } } };
+    const evt = { id: 'evt_1', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4200, currency: 'aud' } } };
     const { payload, header } = signed(evt);
     expect((await hook(payload, header)).status).toBe(200);
     expect((await Order.findOne({ number: o.number }))!.paymentStatus).toBe('paid');
@@ -111,7 +111,7 @@ describe('stripe card payments', () => {
 
   it('refunds through Stripe', async () => {
     const o = await cardOrder();
-    const { payload, header } = signed({ id: 'evt_3', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4470, currency: 'aud' } } });
+    const { payload, header } = signed({ id: 'evt_3', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4200, currency: 'aud' } } });
     await hook(payload, header);
     const m = await loggedIn('Manager');
     const id = String((await Order.findOne({ number: o.number }))!._id);
@@ -123,9 +123,9 @@ describe('stripe card payments', () => {
 
   it('mirrors a full refund made in the Stripe Dashboard', async () => {
     const o = await cardOrder();
-    const paid = signed({ id: 'evt_p', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4470, currency: 'aud' } } });
+    const paid = signed({ id: 'evt_p', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4200, currency: 'aud' } } });
     await hook(paid.payload, paid.header);
-    const ref = signed({ id: 'evt_r', type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_1', amount_refunded: 4470 } } });
+    const ref = signed({ id: 'evt_r', type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_1', amount_refunded: 4200 } } });
     expect((await hook(ref.payload, ref.header)).status).toBe(200);
     const after = await Order.findOne({ number: o.number });
     expect(after!.status).toBe('REFUNDED');
@@ -138,7 +138,7 @@ describe('stripe card payments', () => {
     const { expireUnpaidCardOrders } = await import('../src/modules/orders/cleanup.js');
     expect(await expireUnpaidCardOrders()).toBe(1);
     expect(canceled).toEqual(['pi_test_1']);
-    const late = signed({ id: 'evt_late', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4470, currency: 'aud' } } });
+    const late = signed({ id: 'evt_late', type: 'payment_intent.succeeded', data: { object: { id: 'pi_test_1', amount_received: 4200, currency: 'aud' } } });
     await hook(late.payload, late.header);
     expect(refunds[0]).toMatchObject({ payment_intent: 'pi_test_1' });
     expect((await Order.findOne({ number: o.number }))!.status).toBe('REFUNDED');

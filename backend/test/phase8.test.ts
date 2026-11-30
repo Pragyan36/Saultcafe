@@ -26,7 +26,7 @@ async function placeOrder(phone = '0412 000 111') {
   const slots = await request(createApp()).get('/api/orders/slots');
   const day = slots.body.days.at(-1);
   const c = await client();
-  const item = await MenuItem.findOne({ slug: 'carbonara' });
+  const item = await MenuItem.findOne({ slug: 'nachos' });
   const r = await c.post('/api/orders', {
     lines: [{ itemId: String(item!._id), qty: 1 }],
     fulfilment: 'pickup',

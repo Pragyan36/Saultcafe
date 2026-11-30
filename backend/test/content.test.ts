@@ -93,7 +93,7 @@ describe('website content', () => {
     const r = await request(createApp()).get('/api/public/content/home');
     expect(r.body.hero.headlineAccent).toBe('proper good coffee');
     expect(JSON.stringify(r.body)).not.toMatch(/legend|award-winning|toby/i);
-    expect(r.body.priceTag.priceCents).toBe(410);
+    expect(r.body.priceTag.priceCents).toBe(300);
     expect(r.body.quality.image.url).toBe('/media/quality.jpg');
     expect((await request(createApp()).get('/api/public/content/privacy')).status).toBe(404);
   });
