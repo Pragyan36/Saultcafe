@@ -2,14 +2,18 @@
 FROM node:24-alpine AS frontend
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
-RUN npm ci
+# npm install (not ci): the lockfiles are made on Windows and npm ci rejects them on Linux
+# (optional wasm packages @emnapi/* missing). install still follows the lockfile versions.
+RUN npm install --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
 FROM node:24-alpine AS backend
 WORKDIR /app/backend
 COPY backend/package*.json ./
-RUN npm ci
+# npm install (not ci): the lockfiles are made on Windows and npm ci rejects them on Linux
+# (optional wasm packages @emnapi/* missing). install still follows the lockfile versions.
+RUN npm install --no-audit --no-fund
 COPY backend/ ./
 RUN npm run build && npm prune --omit=dev
 
