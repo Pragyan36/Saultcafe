@@ -243,3 +243,11 @@
 .pg-menu .card .addons label em{font-style:normal;color:var(--ink-2);white-space:nowrap}
 .pg-menu .card .addons label.off{opacity:.5;cursor:not-allowed}
 .pg-menu .card .addons input{accent-color:var(--red,currentColor);margin:0}
+/* menu search */
+.pg-menu .msearch{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 8px 4px 16px;margin:4px 0 18px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.pg-menu .msearch:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,30,40,.12)}
+.pg-menu .msearch svg{width:18px;height:18px;color:var(--ink-2);flex:none}
+.pg-menu .msearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:1rem;padding:10px 0;color:var(--ink)}
+.pg-menu .msearch input::-webkit-search-cancel-button{display:none}
+.pg-menu .msearch button{border:0;background:var(--soft);color:var(--ink);width:30px;height:30px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex:none}
+.pg-menu .msearch-note{margin:-8px 0 16px;color:var(--ink-2);font-size:.92rem}

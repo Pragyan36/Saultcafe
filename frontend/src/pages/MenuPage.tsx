@@ -9,6 +9,9 @@ import { useCart } from '../stores/cart';
 import { money } from '../utils/money';
 import '../styles/menu.css';
 
+/** Lower-case, accents stripped (so "saute" finds "sautéed"). */
+const norm = (t: string) => t.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+
 /** Port of original-ui/menu.html: order hero, sticky category bar with scroll-spy, item grid, order panel / bottom sheet. */
 export function MenuPage() {
   const menu = useMenu();
@@ -20,6 +23,7 @@ export function MenuPage() {
   const [sheet, setSheet] = useState(false);
   const [active, setActive] = useState<string>('');
   const catbar = useRef<HTMLDivElement>(null);
+  const [q, setQ] = useState('');
 
   // Popular is a virtual first section built from featured items, as in the original page.
   const sections = useMemo(() => {
@@ -28,6 +32,27 @@ export function MenuPage() {
     const list = cats.map((c) => ({ slug: c.slug, name: c.name, items: c.items }));
     return featured.length ? [{ slug: 'popular', name: 'Popular', items: featured }, ...list] : list;
   }, [menu.data]);
+
+  // Search: every word must start a word in the dish name, description, section or add-on names.
+  const query = norm(q).trim();
+  const words = query ? query.split(/\s+/) : [];
+  const shown = useMemo(() => {
+    const words = query ? query.split(/\s+/) : [];
+    if (!words.length) return sections;
+    return sections
+      .filter((c) => c.slug !== 'popular') // avoid listing featured dishes twice
+      .map((c) => ({
+        ...c,
+        items: c.items.filter((i) => {
+          const hay = norm([i.name, i.description, c.name, ...i.badges, ...i.optionGroups.flatMap((g) => [g.name, ...g.choices.map((x) => x.name)])].join(' '))
+            .split(/[^\p{L}\p{N}]+/u);
+          // word starts, so "latte" doesn't find "platter"
+          return words.every((w) => hay.some((t) => t.startsWith(w)));
+        }),
+      }))
+      .filter((c) => c.items.length);
+  }, [sections, query]);
+  const found = shown.reduce((n, c) => n + c.items.length, 0);
 
   useEffect(() => {
     if (!sections.length) return;
@@ -38,7 +63,7 @@ export function MenuPage() {
     );
     document.querySelectorAll('.cat-sec').forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [sections]);
+  }, [shown]);
   useEffect(() => {
     catbar.current?.querySelector('a.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   }, [active]);
@@ -130,7 +155,7 @@ export function MenuPage() {
 
       <nav className="catbar band" aria-label="Menu sections">
         <div className="inner" ref={catbar}>
-          {sections.map((c) => (
+          {shown.map((c) => (
             <a key={c.slug} href={`#${c.slug}`} className={active === c.slug ? 'on' : ''}>
               {c.name}
             </a>
@@ -141,9 +166,30 @@ export function MenuPage() {
       <div className="band">
         <div className="inner layout">
           <main id="menuList">
+            <div className="msearch" role="search">
+              <Icon id="i-search" />
+              <input
+                type="search"
+                placeholder="Search the menu, e.g. chicken, latte, waffle"
+                aria-label="Search the menu"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => e.key === 'Escape' && setQ('')}
+              />
+              {q && (
+                <button type="button" aria-label="Clear search" onClick={() => setQ('')}>
+                  ×
+                </button>
+              )}
+            </div>
+            {words.length > 0 && !menu.isLoading && (
+              <p className="msearch-note" aria-live="polite">
+                {found ? `${found} ${found === 1 ? 'dish' : 'dishes'} match “${q.trim()}”` : `Nothing on the menu matches “${q.trim()}”. Try another word.`}
+              </p>
+            )}
             {menu.isLoading && <p className="empty">Loading the menu…</p>}
             {menu.isError && <p className="empty">The menu couldn't load. Please refresh the page{s?.phone ? ` or call ${s.phone}` : ''}.</p>}
-            {sections.map((c) => (
+            {shown.map((c) => (
               <section key={c.slug} className="cat-sec" id={c.slug} aria-labelledby={`h-${c.slug}`}>
                 <div className="cat-head">
                   <h2 id={`h-${c.slug}`}>{c.name}</h2>
