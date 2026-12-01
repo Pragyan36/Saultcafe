@@ -8,6 +8,7 @@ import { SiteLayout, telHref } from '../layouts/SiteLayout';
 import { useCart } from '../stores/cart';
 import { money } from '../utils/money';
 import '../styles/menu.css';
+import '../styles/menu-extra.css';
 
 /** Lower-case, accents stripped (so "saute" finds "sautéed"). */
 const norm = (t: string) => t.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
@@ -24,6 +25,16 @@ export function MenuPage() {
   const [active, setActive] = useState<string>('');
   const catbar = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState('');
+  const spyPausedUntil = useRef(0);
+  const goTo = (e: React.MouseEvent, slug: string) => {
+    const el = document.getElementById(slug);
+    if (!el) return;
+    e.preventDefault();
+    setActive(slug);
+    spyPausedUntil.current = Date.now() + 1200; // don't let sections passed on the way flip the tab
+    el.scrollIntoView({ block: 'start' });
+    history.replaceState(null, '', `#${slug}`);
+  };
 
   // Popular is a virtual first section built from featured items, as in the original page.
   const sections = useMemo(() => {
@@ -58,14 +69,20 @@ export function MenuPage() {
     if (!sections.length) return;
     setActive((a) => a || sections[0]!.slug);
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((en) => en.isIntersecting && setActive(en.target.id)),
+      (entries) => entries.forEach((en) => en.isIntersecting && Date.now() > spyPausedUntil.current && setActive(en.target.id)),
       { rootMargin: '-160px 0px -60% 0px' },
     );
     document.querySelectorAll('.cat-sec').forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [shown]);
   useEffect(() => {
-    catbar.current?.querySelector('a.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    // Keep the active tab visible by scrolling the tab bar sideways only. (scrollIntoView here also
+    // scrolled the page, which cancelled the jump to a section when a tab was clicked.)
+    const bar = catbar.current;
+    const a = bar?.querySelector<HTMLElement>('a.on');
+    if (bar && a && (a.offsetLeft < bar.scrollLeft || a.offsetLeft + a.offsetWidth > bar.scrollLeft + bar.clientWidth)) {
+      bar.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+    }
   }, [active]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSheet(false);
@@ -156,7 +173,7 @@ export function MenuPage() {
       <nav className="catbar band" aria-label="Menu sections">
         <div className="inner" ref={catbar}>
           {shown.map((c) => (
-            <a key={c.slug} href={`#${c.slug}`} className={active === c.slug ? 'on' : ''}>
+            <a key={c.slug} href={`#${c.slug}`} className={active === c.slug ? 'on' : ''} onClick={(e) => goTo(e, c.slug)}>
               {c.name}
             </a>
           ))}
