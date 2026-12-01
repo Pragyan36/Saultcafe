@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { FieldError, UseFormRegisterReturn } from 'react-hook-form';
 import { ApiError } from '../../services/api';
 
@@ -12,19 +12,44 @@ export function Field(props: {
   placeholder?: string;
 }) {
   const id = useId();
+  const [shown, setShown] = useState(false);
   const msg = typeof props.error === 'string' ? props.error : props.error?.message;
+  const isPassword = props.type === 'password';
+  const input = (
+    <input
+      id={id}
+      type={isPassword && shown ? 'text' : (props.type ?? 'text')}
+      autoComplete={props.autoComplete}
+      placeholder={props.placeholder}
+      aria-invalid={!!msg}
+      aria-describedby={msg ? `${id}-err` : undefined}
+      {...props.reg}
+    />
+  );
   return (
     <div className="field">
       <label htmlFor={id}>{props.label}</label>
-      <input
-        id={id}
-        type={props.type ?? 'text'}
-        autoComplete={props.autoComplete}
-        placeholder={props.placeholder}
-        aria-invalid={!!msg}
-        aria-describedby={msg ? `${id}-err` : undefined}
-        {...props.reg}
-      />
+      {isPassword ? (
+        <div className="pw-wrap">
+          {input}
+          <button
+            type="button"
+            className="pw-eye"
+            onClick={() => setShown((s) => !s)}
+            aria-label={shown ? 'Hide password' : 'Show password'}
+            aria-pressed={shown}
+            title={shown ? 'Hide password' : 'Show password'}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              {shown && <line x1="3" y1="3" x2="21" y2="21" />}
+            </svg>
+          </button>
+        </div>
+      ) : (
+        input
+      )}
       {props.hint && !msg && <span className="hint">{props.hint}</span>}
       {msg && (
         <span className="err" id={`${id}-err`}>

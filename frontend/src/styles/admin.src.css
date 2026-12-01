@@ -66,6 +66,11 @@ table.t .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .field .err{color:var(--red-deep);font-size:.82rem;font-weight:600}
 .field .hint{color:var(--ink-2);font-size:.8rem}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;cursor:pointer}
+.pw-wrap{position:relative;display:grid}
+.pw-wrap input{padding-right:46px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--ink-2);cursor:pointer;border-radius:6px}
+.pw-eye:hover,.pw-eye[aria-pressed="true"]{color:var(--ink)}
+.pw-eye:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 .check input{margin-top:3px;accent-color:var(--red);width:16px;height:16px}
 .form-error{background:#FDE7EA;color:var(--red-deep);border-radius:8px;padding:10px 12px;font-weight:600;font-size:.9rem;margin-bottom:14px}
 .form-ok{background:#E3F4EA;color:var(--ok);border-radius:8px;padding:10px 12px;font-weight:600;font-size:.9rem;margin-bottom:14px}

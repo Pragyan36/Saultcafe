@@ -67,6 +67,11 @@
 :where(.admin, .auth-wrap) .field .err{color:var(--red-deep);font-size:.82rem;font-weight:600}
 :where(.admin, .auth-wrap) .field .hint{color:var(--ink-2);font-size:.8rem}
 :where(.admin, .auth-wrap) .check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;cursor:pointer}
+:where(.admin, .auth-wrap) .pw-wrap{position:relative;display:grid}
+:where(.admin, .auth-wrap) .pw-wrap input{padding-right:46px}
+:where(.admin, .auth-wrap) .pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--ink-2);cursor:pointer;border-radius:6px}
+:where(.admin, .auth-wrap) .pw-eye:hover,:where(.admin, .auth-wrap) .pw-eye[aria-pressed="true"]{color:var(--ink)}
+:where(.admin, .auth-wrap) .pw-eye:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 :where(.admin, .auth-wrap) .check input{margin-top:3px;accent-color:var(--red);width:16px;height:16px}
 :where(.admin, .auth-wrap) .form-error{background:#FDE7EA;color:var(--red-deep);border-radius:8px;padding:10px 12px;font-weight:600;font-size:.9rem;margin-bottom:14px}
 :where(.admin, .auth-wrap) .form-ok{background:#E3F4EA;color:var(--ok);border-radius:8px;padding:10px 12px;font-weight:600;font-size:.9rem;margin-bottom:14px}
