@@ -9,6 +9,53 @@ export interface OpenStatus {
 }
 export interface HoursData { timezone: string; weekly: DayHours[]; specials: SpecialDay[]; status: OpenStatus }
 
+/** Today's date, weekday and minute in the café's time zone (same as the server's localNow). */
+export function localNow(tz: string, at = new Date()): OpenStatus['now'] {
+  const p = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  const g = (t: string) => p.find((x) => x.type === t)?.value ?? '0';
+  const date = `${g('year')}-${g('month')}-${g('day')}`;
+  return { date, day: new Date(date + 'T00:00:00Z').getUTCDay(), min: (+g('hour') % 24) * 60 + +g('minute') };
+}
+
+const addDays = (date: string, n: number) => {
+  const d = new Date(date + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * Open/closed right now, worked out in the browser from the weekly hours and special days
+ * (the same rules as the server's openStatus). Used for the build-time snapshot, whose
+ * status was correct only when it was taken.
+ */
+export function computeStatus(h: Pick<HoursData, 'timezone' | 'weekly' | 'specials'>, at = new Date()): OpenStatus {
+  const now = localNow(h.timezone, at);
+  const periodsFor = (date: string): Period[] => {
+    const sp = h.specials.find((s) => s.date === date);
+    if (sp) return sp.closed ? [] : sp.periods;
+    const w = h.weekly.find((d) => d.day === new Date(date + 'T00:00:00Z').getUTCDay());
+    return !w || w.closed ? [] : w.periods;
+  };
+  const current = periodsFor(now.date).find((p) => now.min >= p.openMin && now.min < p.closeMin);
+  if (current) return { open: true, closesAt: current.closeMin, now };
+  for (let k = 0; k < 14; k++) {
+    const date = addDays(now.date, k);
+    const next = periodsFor(date)
+      .filter((p) => k > 0 || p.openMin > now.min)
+      .sort((a, b) => a.openMin - b.openMin)[0];
+    if (next) return { open: false, nextOpen: { date, inDays: k, openMin: next.openMin }, now };
+  }
+  return { open: false, nextOpen: null, now };
+}
+
 export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 

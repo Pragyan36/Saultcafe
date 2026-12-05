@@ -20,6 +20,7 @@ import { reviewsAdminRouter } from './reviews/reviews.js';
 import { analyticsRouter } from './analytics/analytics.js';
 import { rolesRouter } from './staff/roles.routes.js';
 import { staffRouter } from './staff/staff.routes.js';
+import { rebuildSiteOnPublicEdits } from './siteRebuild.js';
 
 /** Everything under /api/admin requires a signed-in staff user with a settled password. */
 export const adminRouter = Router();
@@ -31,6 +32,7 @@ adminRouter.use((req, _res, next) => {
   }
   next();
 });
+adminRouter.use(rebuildSiteOnPublicEdits);
 
 adminRouter.use('/dashboard', dashboardRouter);
 adminRouter.use('/staff', staffRouter);

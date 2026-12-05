@@ -1,0 +1,52 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm install --no-audit --no-fund",
+  "buildCommand": "node scripts/snapshot.mjs && VITE_API_ORIGIN=https://saultcafe.onrender.com npm run build",
+  "outputDirectory": "dist",
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "https://saultcafe.onrender.com/api/$1",
+      "headers": { "x-vercel-enable-rewrite-caching": "0" },
+      "transforms": [
+        { "type": "request.headers", "op": "set", "target": { "key": "x-edge-secret" }, "args": "$EDGE_PROXY_SECRET", "env": ["EDGE_PROXY_SECRET"] }
+      ]
+    },
+    {
+      "src": "/uploads/(.*)",
+      "dest": "https://saultcafe.onrender.com/uploads/$1"
+    },
+    {
+      "src": "/socket\\.io/(.*)",
+      "dest": "https://saultcafe.onrender.com/socket.io/$1",
+      "headers": { "x-vercel-enable-rewrite-caching": "0" },
+      "transforms": [
+        { "type": "request.headers", "op": "set", "target": { "key": "x-edge-secret" }, "args": "$EDGE_PROXY_SECRET", "env": ["EDGE_PROXY_SECRET"] }
+      ]
+    },
+    {
+      "src": "/admin(/.*)?",
+      "status": 302,
+      "headers": { "Location": "https://saultcafe.onrender.com/admin$1" }
+    },
+    {
+      "src": "/assets/(.*)",
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+      "continue": true
+    },
+    {
+      "src": "/(.*)",
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; frame-src https://www.google.com https://js.stripe.com https://hooks.stripe.com; connect-src 'self' https://api.stripe.com https://saultcafe.onrender.com wss://saultcafe.onrender.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
+        "Strict-Transport-Security": "max-age=15552000; includeSubDomains",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Cross-Origin-Opener-Policy": "same-origin"
+      },
+      "continue": true
+    },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}

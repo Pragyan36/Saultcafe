@@ -5,7 +5,10 @@ import { io, type Socket } from 'socket.io-client';
 /** One shared connection. The server reads the HttpOnly session cookie, so no token is handled here. */
 let socket: Socket | null = null;
 export function getSocket() {
-  socket ??= io({ path: '/socket.io', withCredentials: true, transports: ['websocket', 'polling'] });
+  // The static host can't carry websockets, so there the socket goes straight to the API server.
+  const opts = { path: '/socket.io', withCredentials: true, transports: ['websocket', 'polling'] };
+  const origin = import.meta.env.VITE_API_ORIGIN;
+  socket ??= origin ? io(origin, opts) : io(opts);
   return socket;
 }
 

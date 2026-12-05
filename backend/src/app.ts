@@ -12,6 +12,7 @@ import { pinoHttp } from 'pino-http';
 import { env, features, isProd } from './config/env.js';
 import { logger } from './config/logger.js';
 import { csrf } from './middleware/csrf.js';
+import { edgeClientIp } from './middleware/edgeProxy.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { globalLimiter } from './middleware/rateLimit.js';
 import { adminRouter } from './modules/admin.routes.js';
@@ -37,6 +38,7 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   if (env.TRUST_PROXY) app.set('trust proxy', env.TRUST_PROXY);
+  app.use(edgeClientIp);
 
   app.use((req, res, next) => {
     req.requestId = crypto.randomUUID();

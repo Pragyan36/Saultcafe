@@ -123,3 +123,29 @@ cd frontend; npm install; npm run dev          # site on http://localhost:5173, 
 or with a real database: fill `backend/.env`, then `npm run seed` and `npm run dev`.
 
 Checks: `npm run typecheck` and `npm test` in both `backend` and `frontend`.
+
+## Public website on Vercel (no "waking up" screen)
+
+Render's free plan puts the server to sleep after 15 minutes without visitors, and the next visitor
+sees Render's loading screen for up to a minute. So the public website is served by Vercel (always
+on), while the API, the staff admin and the database stay on Render.
+
+- `frontend/vercel.json` builds the site (Vercel project Root Directory: `frontend`).
+- Before building, `frontend/scripts/snapshot.mjs` reads the live menu, settings, hours, hero, gallery,
+  offers and page text from the Render API and bakes them into the site. Pages show that copy instantly,
+  then refresh from the API in the background once Render answers. Open/closed is worked out in the browser.
+- `/api/*` and `/uploads/*` are proxied by Vercel to Render, so cookies and CSRF work as before.
+  `/admin` redirects to `https://saultcafe.onrender.com/admin` (live order alerts need a direct connection).
+- Opening the site also pings Render so it is awake by the time someone orders or books.
+- When staff change the menu, hours, settings, page text, hero, gallery, offers or reviews, the server asks
+  Vercel to rebuild (`SITE_DEPLOY_HOOK`, ~90s after the last edit) so the baked-in copy stays current.
+
+Setup:
+
+| Where | Variable | Value |
+|---|---|---|
+| Vercel → Project → Settings → Environment Variables | `EDGE_PROXY_SECRET` | 40+ random characters |
+| Render → Environment | `EDGE_PROXY_SECRET` | the same value (lets the API see each visitor's real IP for rate limits) |
+| Render → Environment | `SITE_DEPLOY_HOOK` | Vercel → Project → Settings → Git → Deploy Hooks (branch `main`) |
+| Render → Environment | `CORS_ORIGINS` | add the Vercel address, e.g. `https://saultcafe.vercel.app` (comma-separated) |
+| Render → Environment | `PUBLIC_SITE_URL` | the Vercel address (links in customer emails) |

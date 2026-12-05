@@ -44,6 +44,15 @@ const schema = z.object({
   STRIPE_WEBHOOK_SECRET: optional,
   /** Publishable key (pk_…) — safe to send to browsers. */
   STRIPE_PUBLISHABLE_KEY: optional,
+
+  /** Public website on Vercel: same value as Vercel's EDGE_PROXY_SECRET (sent as x-edge-secret). */
+  EDGE_PROXY_SECRET: optional,
+  /** Vercel deploy hook URL: rebuilds the website after menu/content edits in the admin. */
+  SITE_DEPLOY_HOOK: z
+    .string()
+    .optional()
+    .transform((v) => (v && v.trim() !== '' ? v.trim() : undefined))
+    .pipe(z.string().url().startsWith('https://').optional()),
 });
 
 export type Env = z.infer<typeof schema>;
